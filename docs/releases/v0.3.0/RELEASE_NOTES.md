@@ -24,6 +24,8 @@ O aplicativo permanece offline, sem conta, anúncio, assinatura, telemetria, dia
 
 ## Testes e limitações
 
+A tag v0.3.0 permanece no commit `95dfe4b518e1b0601ed3bdcb379640f71aae2540`. O CI dessa tag revelou um falso positivo em um teste antigo de bootstrap no Python 3.12: a asserção confundia o caminho do interpretador do runner com a versão solicitada para instalação. A correção do teste foi feita posteriormente na main, sem alterar código do aplicativo, dependências ou cadeia de build e sem mover a tag.
+
 97 testes automatizados e ambos os smokes desktop aprovados. Resultados locais e escopo em [VALIDATION.md](https://github.com/akioShaolin/vital-registro/blob/v0.3.0/docs/VALIDATION.md). A implementação usa testes de lógica, fixture fictícia do banco v0.2.0 e smoke desktop; não há validação em hardware Android nesta revisão.
 
 Sugestões/autocorreção dependem do Samsung Keyboard/Gboard, suas configurações e da integração SDL2/IME. Solicitar `input_type="text"` e `keyboard_suggestions=True` não comprova que um teclado realizará correção. O gesto Voltar é atendido quando entregue pelo provedor Android como evento de retorno; não foi implementada animação de predictive back. Fluxos reais, ergonomia, consumo e ciclo de vida exigem teste no Samsung Galaxy M55/Android 16.

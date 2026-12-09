@@ -38,7 +38,10 @@ class BuildEnvironmentTests(unittest.TestCase):
             self.assertIn([sys.executable, "-m", "uv", "--no-config", "python", "install", "--no-bin", "3.14.7"], commands)
             self.assertIn(["/managed/python3.14", "-m", "venv", str(root / ".venv-build")], commands)
             self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
-            self.assertFalse(any("3.12" in str(command) for command in commands))
+            # The bootstrap executable may itself live under a Python 3.12 path.
+            # Verify requested installation versions, not arbitrary path substrings.
+            installs = [command for command in commands if "python" in command and "install" in command]
+            self.assertEqual(installs, [[sys.executable, "-m", "uv", "--no-config", "python", "install", "--no-bin", "3.14.7"]])
 
     def test_compatible_kernel_does_not_download_another_python(self):
         with tempfile.TemporaryDirectory() as folder:
