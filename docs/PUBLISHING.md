@@ -1,6 +1,6 @@
-# Preparação da v0.3.0
+# Publicação da v0.3.0
 
-A v0.2.0 já foi publicada conforme informado pelo autor. O roteiro anterior abaixo permanece histórico. Para a próxima versão, use [o checklist v0.3.0](V030.md#checklist-para-publicação-futura) e [as novas notas](releases/v0.3.0/RELEASE_NOTES.md). A tag planejada é `v0.3.0`; data, APK e build-info estão pendentes. Não reutilize a data, commit ou hash do artefato v0.2.0. Nenhum commit, push, tag ou Release é executado nesta implementação.
+A v0.2.0 já foi publicada conforme informado pelo autor. O roteiro anterior abaixo permanece histórico. Para a próxima versão, use [o checklist v0.3.0](V030.md#checklist-para-publicação-futura) e [as novas notas](releases/v0.3.0/RELEASE_NOTES.md). A [Release normal v0.3.0](https://github.com/akioShaolin/vital-registro/releases/tag/v0.3.0) foi publicada em 09/12/2026 com código-fonte; APK e build-info estão pendentes. Não reutilize a data, commit ou hash do artefato v0.2.0. Commit, push, tag e Release foram realizados após autorização explícita do autor. A tag não foi movida; a correção posterior do teste CI está registrada em VALIDATION.md.
 
 ---
 

@@ -1,8 +1,8 @@
 # Versionamento
 
-## Próxima versão: v0.3.0
+## v0.3.0 — código-fonte publicado
 
-A v0.3.0 é uma nova MINOR por acrescentar recursos de interface, mantendo schema SQLite 2 e CSV formato 2. `vitalregistro/__init__.py` e `buildozer.spec` usam 0.3.0; a tag planejada é `v0.3.0`. Ainda não há data de publicação, APK ou build-info desta versão. A referência v0.2.0 abaixo é histórica e não identifica builds v0.3.0. Veja [V030.md](V030.md).
+A v0.3.0 é uma nova MINOR por acrescentar recursos de interface, mantendo schema SQLite 2 e CSV formato 2. `vitalregistro/__init__.py` e `buildozer.spec` usam 0.3.0; a tag é `v0.3.0`, publicada com Release normal de código-fonte em 09/12/2026. APK e build-info desta versão continuam pendentes. A referência v0.2.0 abaixo é histórica e não identifica builds v0.3.0. Veja [V030.md](V030.md).
 
 
 O VitalRegistro usa `MAJOR.MINOR.PATCH` para a versão do aplicativo. Enquanto estiver em `0.x`, o projeto está em desenvolvimento e pode introduzir incompatibilidades em versões MINOR, sempre destacadas no changelog e nas notas da release. O número da versão não comprova estabilidade nem validação em aparelho.

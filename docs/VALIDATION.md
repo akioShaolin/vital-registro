@@ -1,4 +1,4 @@
-# Validação — v0.3.0 em preparação
+# Validação — v0.3.0
 
 Revisão local em **09/12/2026**, Windows, Python **3.13.3**, Kivy **2.3.1**. Dados de teste exclusivamente fictícios e temporários; nenhum banco pessoal foi aberto ou convertido. As seções v0.2.0/v0.1.0 abaixo permanecem históricas.
 
@@ -24,12 +24,18 @@ Os 13 testes adicionais cobrem intervalos válidos/iguais/invertidos, tipos inv�
 
 O smoke adicional, chamado por `smoke_v3.py`, exercita o seletor rolante dentro do editor, Voltar em dois níveis, cancelamento por fechamento, validação de intervalo invertido, aplicação imediata, edição posterior, intervalo vazio/um registro, troca das quatro métricas mantendo o filtro e retorno aos três predefinidos. Também testa que navegar à Home não chama o navegador, que somente o toque chama o adaptador, que ações concorrentes são bloqueadas e que falhas mostram mensagem e reabilitam o botão. Capturas do editor, intervalo aplicado e link ficam em `runtime/`, ignorado pelo Git.
 
+## Publicação e CI em 09/12/2026
+
+A [Release normal v0.3.0](https://github.com/akioShaolin/vital-registro/releases/tag/v0.3.0) publica o código-fonte, sem APK. A tag anotada permanece em `95dfe4b518e1b0601ed3bdcb379640f71aae2540`. O CI da tag revelou um falso positivo no teste antigo de bootstrap: ele rejeitava o caminho do próprio runner Python 3.12. A correção exclusivamente de teste foi enviada à main em `4c47835`, sem alterar o aplicativo nem mover a tag.
+
+O [CI após a correção](https://github.com/akioShaolin/vital-registro/actions/runs/48355823772) passou na matriz Python 3.12/3.13/3.14. A [publicação pontual via Actions](https://github.com/akioShaolin/vital-registro/actions/runs/48355988101) também passou; seu workflow temporário foi removido após o uso. Isso não comprova build ou execução Android.
+
 ## Pendências v0.3.0
 
 - Build Linux/Colab, novo APK e build-info, tamanho/hash, manifesto e assinatura de upgrade compatível com o APK instalado.
 - Instalação por cima da v0.2.0, sem desinstalar/limpar dados; conferir histórico real preservado após exportação de segurança.
 - Checklist completo no Samsung Galaxy M55/Android 16: teclado/IME, gesto/botão Voltar, seleção e leitura, insets, ciclo de vida, CSV/SAF, intervalos personalizados e abertura/retorno do navegador externo, inclusive indisponibilidade e falta de rede.
-- CI Python 3.12/3.14 e desempenho/consumo no aparelho não executados localmente; não extrapolar resultados Python 3.13 desktop.
+- Desempenho/consumo no aparelho ainda não medidos. A matriz CI de lógica passou na main após a correção descrita acima; não equivale a validação Android.
 
 Nenhum APK v0.3.0 foi compilado ou validado nesta tarefa. Nenhuma data de publicação ou hash v0.3.0 foi inventado. O primeiro smoke novo teve uma falha no próprio seletor de botão (encontrava o título do popup); corrigido para selecionar VitalButton. Uma geração da fixture encontrou conexão SQLite temporária ainda aberta na limpeza do Windows; foi fechada e o teste usa `closing`. As verificações finais acima passaram; não há falha conhecida de teste pendente.
 
