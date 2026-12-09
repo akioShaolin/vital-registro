@@ -6,6 +6,27 @@ Mudanças relevantes, em estrutura inspirada no Keep a Changelog. As versões 0.
 
 Sem alterações registradas.
 
+## [0.3.0] - 2026-12-09
+
+Release de código-fonte; APK e build-info próprios ainda pendentes. Veja as [notas](docs/releases/v0.3.0/RELEASE_NOTES.md).
+
+### Added
+
+- Período personalizado em todas as métricas, com seletores rolantes, dias inicial/final inclusivos, validação, cancelamento sem alterar o filtro e edição posterior.
+- Link voluntário para a Galeria-2048 na Home, README e notas; abertura externa com tratamento de falha, sem WebView ou novas permissões.
+- Pulso roxo pontilhado e eixo bpm independente no gráfico de pressão; seleção conjunta das séries pelo UUID.
+- Painel completo com observação medida por linhas renderizadas e leitura integral em diálogo rolável, também no histórico.
+- Feedback curto e desabilitável em VitalButton; testes de dados v0.2.0, escalas, seleção, navegação e smoke v0.3.0.
+
+### Fixed
+
+- Histórico centralizado de telas, retorno ao contexto anterior, prioridade de modais/teclado, descarte e confirmação de saída na Home.
+- Observações solicitam teclado textual multilinha e sugestões; campos numéricos usam configuração distinta. IME real ainda exige teste no aparelho.
+
+### Compatibility
+
+- Mantidos banco `vitalregistro-v2.sqlite3`, schema 2, CSV 2, UUIDs, cadeia Android, dependências, permissões e licença MIT. Nenhum novo build ou teste Android foi executado nesta revisão.
+
 ## [0.2.0] - 2026-10-06
 
 Data de publicação definida pelo autor: **06/10/2026**. Notas preparadas para a publicação no GitHub. Veja as [notas da release](docs/releases/v0.2.0/RELEASE_NOTES.md).

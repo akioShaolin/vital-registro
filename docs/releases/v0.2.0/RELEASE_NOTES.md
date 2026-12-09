@@ -1,6 +1,6 @@
 # VitalRegistro v0.2.0
 
-Versão de desenvolvimento **DEBUG + ARM64-V8A**, preparada para publicação como **Release normal** no GitHub. Data de publicação definida pelo autor: **06/10/2026**. A publicação no GitHub não foi executada nesta preparação. Não é um pacote de produção para Google Play.
+Versão de desenvolvimento **DEBUG + ARM64-V8A**, publicada como **Release normal** no GitHub em **06/10/2026**, conforme informado pelo autor. Não é um pacote de produção para Google Play.
 
 ## Novidades
 
@@ -21,7 +21,7 @@ Importar acrescenta registros; não sincroniza edições ou exclusões. Um regis
 
 ## Artefato e rastreabilidade
 
-Anexos previstos: `vitalregistro-0.2.0-arm64-v8a-debug.apk` e `build-info.json` correspondente.
+Artefato documentado e metadados: `vitalregistro-0.2.0-arm64-v8a-debug.apk` e `build-info.json` correspondente.
 
 | Campo | Registro fornecido pelo autor |
 | --- | --- |
@@ -36,7 +36,7 @@ Anexos previstos: `vitalregistro-0.2.0-arm64-v8a-debug.apk` e `build-info.json` 
 
 A configuração mantém Java 17, Kivy 2.3.1, Pyjnius 1.7.0, Python embarcado/hostpython 3.14.2 e mínimo API 24 (Android 7). Esses componentes vêm da configuração, não de inspeção independente do APK. O JSON não é um inventário completo do sistema nem garante reprodução binária idêntica.
 
-O fechamento documental é posterior ao commit do build. A tag deverá identificar o commit final revisado; isso não muda a origem do APK acima. O binário não foi inspecionado nem seu hash recalculado nesta revisão. Antes de anexá-lo, confira tamanho e SHA-256 contra o JSON.
+O fechamento documental é posterior ao commit do build. O commit de fechamento e a tag da release não substituem o commit que produziu o APK acima. O binário não foi inspecionado nem seu hash recalculado nesta revisão. Para conferir a integridade do APK baixado, compare tamanho e SHA-256 com o JSON.
 
 ## Evidências e limites
 
@@ -45,4 +45,4 @@ O fechamento documental é posterior ao commit do build. A tag deverá identific
 - Capturas Android com dados fictícios autorizados mostram formulários, histórico, seletores, gráficos, tooltip e prévias de importação. Não identificam por si só o hash do APK nem comprovam confirmação da importação, persistência após reinício ou rollback.
 - Permanecem pendentes a validação completa em aparelho, upgrade com preservação do banco antigo, round-trip real pelo SAF, todos os gestos/períodos, teclado/insets, ciclo de vida e inspeção do manifesto final. A validação histórica da v0.1.0 no Samsung Galaxy M55/Android 16 não valida automaticamente a v0.2.0.
 
-Veja a [galeria](https://github.com/akioShaolin/vital-registro/blob/v0.2.0/docs/screenshots/v0.2.0/README.md), o [registro de validação](https://github.com/akioShaolin/vital-registro/blob/v0.2.0/docs/VALIDATION.md) e a [política de versionamento](https://github.com/akioShaolin/vital-registro/blob/v0.2.0/docs/VERSIONING.md). Os links com a tag passam a funcionar após sua publicação.
+Veja a [galeria](https://github.com/akioShaolin/vital-registro/blob/v0.2.0/docs/screenshots/v0.2.0/README.md), o [registro de validação](https://github.com/akioShaolin/vital-registro/blob/v0.2.0/docs/VALIDATION.md) e a [política de versionamento](https://github.com/akioShaolin/vital-registro/blob/v0.2.0/docs/VERSIONING.md).

@@ -1,5 +1,10 @@
 # Compilação Android e Google Colab
 
+## v0.3.0: build e validação pendentes
+
+O spec atual usa versão **0.3.0** e preserva integralmente a cadeia de ferramentas, permissões e ARM64. As mudanças usam somente APIs do Kivy 2.3.1 e biblioteca padrão; não exigem novas recipes. Não foi compilado APK v0.3.0 neste ambiente Windows. Execute o fluxo Linux/Colab abaixo na revisão correta e guarde novos APK e build-info. Para upgrade mantendo dados, preserve o pacote e a assinatura anterior; o nome do banco continua `vitalregistro-v2.sqlite3`, schema 2, CSV 2. Confira [o checklist Android v0.3.0](V030.md#checklist-no-samsung-galaxy-m55--android-16). Os registros v0.1.0/v0.2.0 abaixo são históricos, não validação da v0.3.0.
+
+
 A revisão atual prepara **v0.2.0**. Somente a versão do aplicativo mudou no spec; a cadeia abaixo permanece fixa. As evidências do APK v0.1.0 são históricas e não validam v0.2.0. Novo banco e CSV incompatíveis com v0.1.0: veja [CSV.md](CSV.md).
 
 ## Por que o fluxo mudou

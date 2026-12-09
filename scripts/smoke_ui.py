@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory() as directory:
                                         measured_at=datetime.now().replace(second=0, microsecond=0)))
             for metric in app.metric.values:
                 app.metric.text = metric
-                for period in app.period.values:
+                for period in ("Últimos 7 dias", "Últimos 30 dias", "Todos os registros"):
                     app.period.text = period
                     app.refresh_chart()
                     assert len(app.chart.records) == (2 if period == "Todos os registros" else 1)

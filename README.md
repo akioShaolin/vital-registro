@@ -6,9 +6,9 @@ Aplicativo Android open source desenvolvido em Python/Kivy para registrar mediç
 
 O VitalRegistro surgiu de uma necessidade pessoal: após algumas semanas com dores frequentes na nuca, o autor comprou um aparelho de pressão arterial e decidiu organizar as medições em um histórico. Esse foi o motivo para começar o acompanhamento; não foi estabelecida uma relação entre o sintoma e pressão arterial elevada. Registra pressão sistólica/diastólica e pulso, peso e glicemia em mg/dL, em registros separados. **Data e horário são editáveis** e representam o momento real da medição, mesmo quando ela é inserida posteriormente.
 
-**v0.2.0 preparada para publicação como versão de desenvolvimento, com APK debug registrado e capturas Android.** A validação completa em aparelho continua pendente. Consulte as [notas da release](docs/releases/v0.2.0/RELEASE_NOTES.md) e a [política de versionamento](docs/VERSIONING.md). A v0.1.0 permanece como marco publicado, conforme informado pelo autor, com uso básico confirmado no Samsung Galaxy M55 / Android 16. As evidências históricas e seus limites estão em [VALIDATION.md](docs/VALIDATION.md); elas não validam os recursos novos.
+**v0.3.0 — Release de código-fonte (09/12/2026)**, compatível com os dados da v0.2.0 já publicada. APK e validação Android da nova versão ainda estão pendentes. Veja as [notas v0.3.0](docs/releases/v0.3.0/RELEASE_NOTES.md), as [decisões e checklist](docs/V030.md) e o [registro de validação](docs/VALIDATION.md). As capturas abaixo pertencem à v0.2.0 e não validam os recursos novos.
 
-**Novo banco e novo CSV:** a v0.2.0 mantém o arquivo da v0.1.0 intacto e inicia um histórico separado. Não há migração nem importação de CSV v0.1.0. Ao detectar o arquivo antigo, o aplicativo avisa; não desinstale nem limpe os dados para fazer essa transição.
+**Compatibilidade:** a v0.3.0 reutiliza o banco e CSV da v0.2.0, sem migração ou perda de UUIDs. A separação de histórico ocorreu na v0.2.0, que mantém o arquivo da v0.1.0 intacto. Não há migração nem importação de CSV v0.1.0. Ao detectar o arquivo antigo, o aplicativo avisa; não desinstale nem limpe os dados para fazer essa transição.
 
 Funciona offline, sem anúncios, conta, assinatura ou telemetria. Os dados ficam no dispositivo. O histórico editável e os gráficos ajudam a apresentar medições organizadas a um médico ou outro profissional de saúde. **O VitalRegistro registra, organiza, apresenta e exporta dados; não realiza diagnóstico, não classifica automaticamente condições médicas e não substitui avaliação profissional.**
 
@@ -19,13 +19,23 @@ Funciona offline, sem anúncios, conta, assinatura ou telemetria. Os dados ficam
 - Selecionar data e hora em colunas rolantes, com encaixe no valor central, sem teclado; inclui datas históricas e anos bissextos.
 - Histórico cronológico geral com filtros por tipo, detalhes, edição do mesmo tipo e exclusão confirmada.
 - Peso decimal com vírgula ou ponto e observações de até 5000 caracteres.
-- Gráficos de pressão, pulso, peso e glicemia: últimos 7 dias, 30 dias ou todo o histórico. Horários diferentes no mesmo dia têm posições temporais distintas.
-- Toque/clique nos pontos exibe data, horário, valor e série; glicemia também mostra o contexto. Empates exatos abrem uma escolha de pontos.
+- Gráficos de pressão, pulso, peso e glicemia: últimos 7 dias, 30 dias, todo o histórico ou **Período personalizado**. Horários diferentes no mesmo dia têm posições temporais distintas.
+- Pressão mostra sistólica/diastólica em mmHg e pulso roxo pontilhado com eixo bpm independente à direita, sem interpretação clínica.
+- Toque/clique seleciona o registro por UUID e destaca suas séries; um painel apresenta todos os valores e contexto da glicemia. Empates exatos entre registros abrem uma escolha.
+- Observações curtas aparecem no painel; textos que excedem três linhas renderizadas oferecem **Ver mais** em diálogo rolável. A mesma apresentação é usada nos detalhes.
+- Botões com feedback discreto e navegação Voltar para a tela anterior, preservando descarte de alterações e confirmação de saída na Home.
+- Observações solicitam teclado textual com sugestões; disponibilidade e autocorreção dependem do IME Android e ainda precisam de validação real.
 - Contextos de glicemia: Jejum, Antes da refeição, Após a refeição e Outro; sem interpretação ou cálculo pós-prandial.
 - Exportação e importação de CSV UTF-8, com UUID, prévia, confirmação e prevenção de duplicatas. Observações preservam aspas, vírgulas e quebras de linha.
 - Confirmação antes de descartar um formulário alterado.
 
 As validações numéricas apenas evitam erros de digitação; não classificam resultados nem fazem diagnóstico.
+
+## Período personalizado nos gráficos
+
+Selecione **Período personalizado**, escolha **Data inicial** e **Data final** pelos seletores rolantes e toque em **Aplicar**. Os dois dias são incluídos integralmente; datas iguais mostram um único dia. Uma data inicial posterior à final é recusada. **Cancelar**, Voltar ou fechar o diálogo preservam o filtro anterior.
+
+O intervalo aplicado aparece abaixo do seletor, com **Alterar intervalo**, e permanece ao trocar entre pressão, pulso, peso e glicemia. Os três períodos predefinidos continuam disponíveis. Nenhuma medição é interpolada ou criada para preencher dias vazios.
 
 ## Screenshots
 
@@ -121,9 +131,11 @@ python -m unittest discover -s tests -v
 python -m compileall -q main.py vitalregistro scripts tests
 ```
 
-No Windows, utilize `.\.venv\Scripts\python.exe` no lugar de `python`. Para um teste de integração da interface, com Kivy instalado e sessão gráfica, execute `python scripts/smoke_ui.py`. Ele abre a janela brevemente e usa uma pasta temporária com dados fictícios.
+No Windows, utilize `.\.venv\Scripts\python.exe` no lugar de `python`. Para um teste de integração da interface, com Kivy instalado e sessão gráfica, execute `python scripts/smoke_ui.py`. Ele abre a janela brevemente e usa uma pasta temporária com dados fictícios. Execute também `python scripts/smoke_v3.py` para navegação, painéis, dois eixos, campos e animações.
 
 ## Android / APK
+
+**v0.3.0:** build ainda não executado. Gere APK e metadados novos pelo fluxo abaixo; os dados v0.2.0 preservados neste documento são históricos. Para atualizar sem perder o histórico, mantenha pacote e assinatura compatíveis; não desinstale nem limpe os dados para contornar conflito de assinatura.
 
 A compilação acontece em Linux x86_64, inclusive WSL2; não diretamente no Windows. O setup prepara CPython 3.14.7 isolado, Java 17, Buildozer e p4a `develop` em commits fixos, API 36 e NDK 29. O APK ARM64 tem mínimo Android 7 (API 24). O Python embarcado é 3.14.2, conforme as recipes fixadas do p4a.
 
@@ -151,7 +163,7 @@ O banco pessoal **não faz parte do repositório**. As gravações são transaci
 
 ## Exportação e importação CSV
 
-Use **Exportar Dados** para copiar todo o histórico v0.2.0. O [formato CSV 2](docs/CSV.md) inclui UUID, tipo e timestamp ISO local (`2026-10-05T08:12`), com peso em decimal exato. A frequência das medições é livre.
+Use **Exportar Dados** para copiar todo o histórico no formato 2, preservado na v0.3.0. O [formato CSV 2](docs/CSV.md) inclui UUID, tipo e timestamp ISO local (`2026-10-05T08:12`), com peso em decimal exato. A frequência das medições é livre.
 
 - **Desktop:** exporta para `exports/` na pasta de dados. **Importar CSV** abre um seletor de arquivos, inicialmente nessa pasta de dados; navegue até o CSV desejado.
 - **Android:** exporta com `ACTION_CREATE_DOCUMENT` e importa com `ACTION_OPEN_DOCUMENT` (SAF), sem permissões amplas de armazenamento. Provedores de nuvem podem aparecer se instalados; só são usados por escolha explícita do usuário.
@@ -175,7 +187,7 @@ Observações são preservadas literalmente. Ao abrir CSV em planilhas, importe 
 ## Limitações conhecidas
 
 - A confirmação de uso no Samsung Galaxy M55 refere-se à v0.1.0. As capturas v0.2.0 fornecem evidência visual parcial; a validação completa continua pendente, inclusive pickers, tooltips, importação/exportação e preservação do banco antigo.
-- Sem intervalo personalizado de gráficos, sincronização ou criptografia própria. Timestamp representa data/hora local, sem conversão de fuso e com precisão de minuto.
+- Sem sincronização ou criptografia própria. Timestamp representa data/hora local, sem conversão de fuso e com precisão de minuto.
 - Bancos e CSVs v0.1.0 não são convertidos. Importações com conflitos devem ser resolvidas pelo usuário antes de tentar novamente.
 - Gráficos mostram todas as medições do período; históricos grandes podem ficar densos. A lista limita widgets por lote, mas lê o histórico completo do banco.
 - Formulário não salvo pode se perder se o sistema encerrar o processo; registros já salvos permanecem no SQLite.
@@ -183,7 +195,7 @@ Observações são preservadas literalmente. Ao abrir CSV em planilhas, importe 
 
 ## Possibilidades futuras
 
-Ideias ainda não implementadas: intervalo personalizado nos gráficos e melhorias de acessibilidade baseadas em testes de uso. Sincronização ou backup em nuvem exigiriam uma decisão futura explícita sobre privacidade; não fazem parte da versão atual.
+Ideias ainda não implementadas: melhorias de acessibilidade baseadas em testes de uso. Sincronização ou backup em nuvem exigiriam uma decisão futura explícita sobre privacidade; não fazem parte da versão atual.
 
 ## Aviso
 
@@ -196,3 +208,11 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) e o [guia 
 ## Licença
 
 Disponível sob a [MIT License](LICENSE).
+
+### Galeria-2048
+
+Conheça a história do VitalRegistro, sua motivação, desenvolvimento e evolução na Galeria-2048.
+
+[Conheça o projeto na Galeria-2048](https://www.galeria-2048.com.br/projetos/vital-registro/)
+
+O link também aparece ao final da Home. Ele só abre mediante toque, no navegador externo, sem WebView, conexões automáticas ou envio de registros/identificadores. O aplicativo continua offline e sem permissão de internet; somente o navegador precisará de conexão para carregar a página. Falhas ao abrir o navegador são informadas no aplicativo.

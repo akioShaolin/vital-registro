@@ -30,7 +30,7 @@ class ImportFlow:
             content = BoxLayout(orientation="vertical", spacing=dp(8))
             chooser = FileChooserListView(path=str(self.storage_dir), filters=["*.csv", "*.CSV"])
             content.add_widget(chooser)
-            popup = dialog("Selecionar CSV v0.2.0", content, min(620, Window.height / dp(1)*.9))
+            popup = dialog("Selecionar CSV formato 2", content, min(620, Window.height / dp(1)*.9))
             popup.bind(on_dismiss=lambda *_: setattr(self, "import_busy", False))
             def choose():
                 if not chooser.selection:

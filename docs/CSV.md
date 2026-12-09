@@ -1,4 +1,4 @@
-# CSV e persistência — v0.2.0
+# CSV e persistência — formato 2 (v0.2.0 e v0.3.0)
 
 ## Schema 2
 
@@ -62,4 +62,4 @@ O round-trip preserva UUID, timestamp, tipo, valores, contexto e observação. I
 
 O código de importação usa cópia de arrays mutáveis documentada no [Pyjnius](https://pyjnius.readthedocs.io/en/latest/api.html#passing-variables-by-reference-or-by-value). O SAF real permanece pendente de teste Android.
 
-Seletores de data/hora usam [RecycleView do Kivy](https://kivy.org/doc/stable/api-kivy.uix.recycleview.html), com linhas de 48 dp, coluna de anos 1–9999 virtualizada e encaixe no valor central. Datas inválidas são ajustadas ao último dia válido do mês. Gráficos usam timestamp completo com precisão de minuto; tolerância de seleção de 24 dp e distância euclidiana, sem alterar os dados. Empates exatos abrem uma lista para escolher série/medição. As cores identificam séries, nunca condições clínicas.
+Seletores de data/hora usam [RecycleView do Kivy](https://kivy.org/doc/stable/api-kivy.uix.recycleview.html), com linhas de 48 dp, coluna de anos 1–9999 virtualizada e encaixe no valor central. Datas inválidas são ajustadas ao último dia válido do mês. Gráficos usam timestamp completo com precisão de minuto; tolerância de seleção de 24 dp e distância euclidiana, sem alterar os dados. Na v0.3.0, empates exatos entre UUIDs abrem uma lista para escolher a medição; todas as séries visíveis do registro são selecionadas juntas. O eixo direito de pulso não altera dados nem formatos. As cores identificam séries, nunca condições clínicas.

@@ -1,3 +1,40 @@
+# Validação — v0.3.0 em preparação
+
+Revisão local em **09/12/2026**, Windows, Python **3.13.3**, Kivy **2.3.1**. Dados de teste exclusivamente fictícios e temporários; nenhum banco pessoal foi aberto ou convertido. As seções v0.2.0/v0.1.0 abaixo permanecem históricas.
+
+| Verificação | Resultado |
+| --- | --- |
+| `python -m unittest discover -s tests -q` | **97 testes aprovados**, incluindo 31 novas regressões em relação à v0.2.0 (13 para os requisitos complementares) |
+| `python -m compileall -q main.py vitalregistro scripts tests` | Aprovada |
+| `python scripts/smoke_ui.py --screenshot` | PASS: fluxo existente de CRUD, CSV, gráficos e wheels |
+| `python scripts/smoke_v3.py` | PASS: navegação, modais, seleção UUID, dois eixos, notas, campos/IME simulado, animações e requisitos complementares |
+| `python scripts/check_repository.py` | PASS; notebook, ícone, permissões e arquivos candidatos |
+| `git diff --check` | Sem erros |
+| Preservação | LICENSE, modelos, banco, CSV, requisitos, scripts de build e células de código Colab inalterados; spec muda somente 0.2.0 → 0.3.0 |
+
+A fixture SQL foi gerada com a implementação v0.2.0 e registros fictícios fixos. A regressão compara linhas e esquema antes/depois de abrir na implementação atual, preserva UUIDs/observações e faz round-trip CSV. Testes de lógica cobrem escalas independentes, proximidade, sobreposição, mesmo timestamp com UUIDs distintos, seleção das três séries, painel completo e pilha sem duplicações.
+
+Os smokes usam widgets Kivy reais no desktop e toques simulados. Incluem observações vazias, curtas e longas, abrir/fechar Ver mais, limite de 5000 quebras de linha, descarte confirmado/cancelado, prioridade de popup/seletor/teclado, confirmação de saída, retorno da edição e gravação, animação interrompida e cliques cancelados/desabilitados. Capturas em `runtime/` (ignoradas) foram inspecionadas em 420 e 360 px de largura. A animação não altera geometria nem dispara callbacks sozinha; não foi medido consumo no Android.
+
+O Kivy instalado confirma `TextInput.input_type` padrão `null`. `NoteField` solicita texto e sugestões; o smoke exercita composição simulada com acento e substituição multilinha. **Isso não valida Samsung Keyboard, Gboard, autocorreção nem gesto Voltar reais.** Ver [investigação IME e checklist](V030.md).
+
+## Requisitos complementares v0.3.0
+
+Os 13 testes adicionais cobrem intervalos válidos/iguais/invertidos, tipos inválidos, meses/anos/bissexto, datas extremas, meia-noite/último minuto, exclusão fora do intervalo, vazio/um registro, rascunho cancelado e retorno aos predefinidos. O adaptador de navegador foi testado com mocks para URL fixa sem extras pessoais, sucesso, retorno negativo e exceção desktop/Android. Nenhum teste abriu o site nem transmitiu dados.
+
+O smoke adicional, chamado por `smoke_v3.py`, exercita o seletor rolante dentro do editor, Voltar em dois níveis, cancelamento por fechamento, validação de intervalo invertido, aplicação imediata, edição posterior, intervalo vazio/um registro, troca das quatro métricas mantendo o filtro e retorno aos três predefinidos. Também testa que navegar à Home não chama o navegador, que somente o toque chama o adaptador, que ações concorrentes são bloqueadas e que falhas mostram mensagem e reabilitam o botão. Capturas do editor, intervalo aplicado e link ficam em `runtime/`, ignorado pelo Git.
+
+## Pendências v0.3.0
+
+- Build Linux/Colab, novo APK e build-info, tamanho/hash, manifesto e assinatura de upgrade compatível com o APK instalado.
+- Instalação por cima da v0.2.0, sem desinstalar/limpar dados; conferir histórico real preservado após exportação de segurança.
+- Checklist completo no Samsung Galaxy M55/Android 16: teclado/IME, gesto/botão Voltar, seleção e leitura, insets, ciclo de vida, CSV/SAF, intervalos personalizados e abertura/retorno do navegador externo, inclusive indisponibilidade e falta de rede.
+- CI Python 3.12/3.14 e desempenho/consumo no aparelho não executados localmente; não extrapolar resultados Python 3.13 desktop.
+
+Nenhum APK v0.3.0 foi compilado ou validado nesta tarefa. Nenhuma data de publicação ou hash v0.3.0 foi inventado. O primeiro smoke novo teve uma falha no próprio seletor de botão (encontrava o título do popup); corrigido para selecionar VitalButton. Uma geração da fixture encontrou conexão SQLite temporária ainda aberta na limpeza do Windows; foi fechada e o teste usa `closing`. As verificações finais acima passaram; não há falha conhecida de teste pendente.
+
+---
+
 # Validação — v0.2.0 em preparação
 
 A v0.1.0 é o marco já publicado informado pelo autor. Sua evidência histórica está preservada abaixo. O autor forneceu metadados de um build v0.2.0 e capturas Android. Nesta revisão documental não foi executado build, inspecionado o APK ou realizado teste em aparelho.

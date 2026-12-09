@@ -1,3 +1,9 @@
+# Preparação da v0.3.0
+
+A v0.2.0 já foi publicada conforme informado pelo autor. O roteiro anterior abaixo permanece histórico. Para a próxima versão, use [o checklist v0.3.0](V030.md#checklist-para-publicação-futura) e [as novas notas](releases/v0.3.0/RELEASE_NOTES.md). A tag planejada é `v0.3.0`; data, APK e build-info estão pendentes. Não reutilize a data, commit ou hash do artefato v0.2.0. Nenhum commit, push, tag ou Release é executado nesta implementação.
+
+---
+
 # Publicação da v0.2.0
 
 Roteiro para o responsável publicar em `https://github.com/akioShaolin/vital-registro`. Esta preparação documental não executa commit, tag, push ou GitHub Release. A v0.1.0 já foi publicada conforme informado pelo autor; sua evidência permanece em [releases/v0.1.0/build-info.json](releases/v0.1.0/build-info.json) e [VALIDATION.md](VALIDATION.md).
