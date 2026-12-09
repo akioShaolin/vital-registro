@@ -1,0 +1,26 @@
+name: Publish authorized v0.3.0 release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v030-once.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'Publish VitalRegistro v0.3.0 via GitHub Actions'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify published tag and unchanged application
+        run: |
+          test "$(git rev-list -n 1 v0.3.0)" = "95dfe4b518e1b0601ed3bdcb379640f71aae2540"
+          git diff --exit-code v0.3.0 HEAD -- main.py vitalregistro assets buildozer.spec requirements.txt requirements-build.txt scripts
+      - name: Publish normal source release without APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.3.0 --repo akioShaolin/vital-registro --verify-tag --title "VitalRegistro v0.3.0" --notes-file docs/releases/v0.3.0/RELEASE_NOTES.md --latest
