@@ -1,8 +1,24 @@
-# Validação local da v0.4.0 em desenvolvimento
+# Validação da v0.4.0
 
 Em 15/12/2026, Windows, Python 3.13.3 e Kivy 2.3.1. Os 107 testes passaram, inclusive cópia e migração do schema 2, rollback com timestamp inválido, CRUD de saturação, CSV 2 e 3, filtros, eixos, seleção e janela temporal. Os exemplos de CSV foram lidos pelo importador.
 
-scripts/smoke_ui.py e scripts/smoke_v3.py passaram com dados temporários. Incluem cadastro de saturação, feedback, troca de tema, gravação de preferências, reprodução simulada, pinça e toque duplo simulados. O teste de Build Tools usa versões simuladas. Nenhum APK compilado nesta revisão. [Pendências Android](V040.md).
+scripts/smoke_ui.py e scripts/smoke_v3.py passaram com dados temporários. Incluem cadastro de saturação, feedback, troca de tema, gravação de preferências, reprodução simulada, pinça e toque duplo simulados. O teste de Build Tools usa versões simuladas. O APK fornecido foi inspecionado sem recompilação. O proprietário aprovou manualmente a versão no Samsung Galaxy M55. O relato não discrimina cada cenário do [roteiro](V040.md). As [capturas](screenshots/v0.4.0/README.md) mostram dados fictícios e prévia de importação, sem demonstrar a confirmação.
+
+## Auditoria de 15/12/2026
+
+| Evidência | v0.3.0 | v0.4.0 |
+| --- | --- | --- |
+| JSON original | [GitHub](releases/v0.3.0/build-info.json) | [dist](releases/v0.4.0/build-info.json) |
+| Commit | 95dfe4b518e1b0601ed3bdcb379640f71aae2540 | e4bff3c71c3d0878513a020c9eff5488b68ad7ba |
+| versionCode | 1024300 | 1024400 |
+| Bytes | 26.425.298 | 26.449.370 |
+| SHA-256 do certificado |  d29336b6ad6fb1ac4cc2446b66f818c86cc1f85c26c7837d841cd9d74dd0c7e5 | 78f459a3e27d47866573efd0f88ba1d25f924e09e8ae6836a22c9843d8eedabc |
+
+SHA-256 dos APKs recalculados e iguais aos respectivos JSONs. aapt confirmou versões, pacote org.vitalregistro.vitalregistro, modo depurável, ARM64, mínimo 24 e alvo 36. apksigner verificou as duas assinaturas v2. As chaves diferentes impedem a atualização direta. Ambos os manifestos têm uma declaração incompleta android.permission. sem INTERNET ou armazenamento amplo. Revisar a emissão dessa entrada em build futuro.
+
+Os arquivos private.tar contêm os módulos compilados esperados, versão interna, tema e ícone correspondentes. O WAV da v0.4.0 confere com o original. O JSON e a inspeção sustentam a procedência, sem comprovar reprodução byte a byte do código compilado. A tag identifica o build, a documentação consolidada é posterior.
+
+O exportador extraído da tag v0.3.0 gerou CSV 2 com pressão, peso, glicemia e nota multilinha fictícios. A v0.4.0 recuperou os três registros e detectou três duplicatas ao repetir. O smoke desktop da tag também passou e gerou a [galeria histórica](screenshots/v0.3.0/README.md).
 
 # Validação — v0.3.0
 
@@ -32,7 +48,7 @@ O smoke adicional, chamado por `smoke_v3.py`, exercita o seletor rolante dentro 
 
 ## Publicação e CI em 09/12/2026
 
-A [Release normal v0.3.0](https://github.com/akioShaolin/vital-registro/releases/tag/v0.3.0) publica o código-fonte, sem APK. A tag anotada permanece em `95dfe4b518e1b0601ed3bdcb379640f71aae2540`. O CI da tag revelou um falso positivo no teste antigo de bootstrap: ele rejeitava o caminho do próprio runner Python 3.12. A correção exclusivamente de teste foi enviada à main em `4c47835`, sem alterar o aplicativo nem mover a tag.
+A [Release normal v0.3.0](https://github.com/akioShaolin/vital-registro/releases/tag/v0.3.0) recebeu também APK e JSON em 09/12/2026. A tag anotada permanece em `95dfe4b518e1b0601ed3bdcb379640f71aae2540`. O CI da tag revelou um falso positivo no teste antigo de bootstrap: ele rejeitava o caminho do próprio runner Python 3.12. A correção exclusivamente de teste foi enviada à main em `4c47835`, sem alterar o aplicativo nem mover a tag.
 
 O [CI após a correção](https://github.com/akioShaolin/vital-registro/actions/runs/48355823772) passou na matriz Python 3.12/3.13/3.14. A [publicação pontual via Actions](https://github.com/akioShaolin/vital-registro/actions/runs/48355988101) também passou; seu workflow temporário foi removido após o uso. Isso não comprova build ou execução Android.
 

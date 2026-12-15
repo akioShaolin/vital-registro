@@ -1,10 +1,14 @@
 # Compilação Android e Google Colab
 
-## v0.4.0 em preparação
+## v0.4.0 e incidente da v0.3.0
+
+Na tentativa da v0.3.0, CalledProcessError propagou o erro do subprocesso. O log relatado pelo autor mostrou “Warning: Failed to find package build-tools;38.0.0rc1” e depois “Aidl not found, please install it.” O kernel Colab havia mudado para 3.13.18. Os dois builds bem-sucedidos registram esse kernel e CPython isolado 3.14.7. A falha ocorreu na obtenção do pacote preliminar.
+
+Instalar 36.0.0 explicitamente foi uma proposta. Não há log final que comprove essa instalação ou qual intervenção destravou o build histórico. O JSON não registra a versão exata de Build Tools. A revisão e4bff3c da v0.4.0 inclui o filtro de versões estáveis e produziu o [APK documentado](releases/v0.4.0/build-info.json). A [auditoria](VALIDATION.md) distingue os artefatos e as assinaturas.
 
 Use Linux ou Colab limpo com a revisão que contém scripts/stable_buildozer.py. Um clone público não contém mudanças locais. Confira o HEAD antes de compilar. O notebook chama scripts/build_android.py, que filtra versões preliminares na listagem do Buildozer fixado. Rodar buildozer diretamente ignora essa proteção. A seleção automática de 38.0.0rc1 levou a um pacote indisponível e à ausência do AIDL na tentativa anterior. Procure “Stable Android Build Tools” e confirme a instalação e o AIDL no log. Um SDK com previews já instaladas pode interferir. Revise o método privado se mudar o Buildozer.
 
-Mantidos API 36, mínimo 24, NDK 29, Java 17, ARM64 e as versões abaixo. Confira assets/tap.wav no pacote de fontes do APK, manifesto, permissões e áudio real. Compare o certificado antigo e o novo com apksigner verify --print-certs antes de atualizar. Sessões descartáveis podem gerar chaves debug diferentes. Não desinstale nem limpe dados para contornar isso. Veja [migração](CSV.md) e [validação](V040.md). Ainda sem APK validado da v0.4.0.
+Mantidos API 36, mínimo 24, NDK 29, Java 17, ARM64 e as versões abaixo. Confira assets/tap.wav no pacote de fontes do APK, manifesto, permissões e áudio real. Compare o certificado antigo e o novo com apksigner verify --print-certs antes de atualizar. Sessões descartáveis podem gerar chaves debug diferentes. Não desinstale nem limpe dados para contornar isso. Veja [migração](CSV.md) e [validação](V040.md). Os APKs distribuídos de 0.3 e 0.4 têm certificados incompatíveis.
 
 ## Por que o fluxo mudou
 
@@ -98,7 +102,7 @@ bash scripts/setup_linux.sh
 .venv-build/bin/python scripts/build_android.py
 ```
 
-Não é necessário ativar o ambiente. `build_android.py` prepara PATH, Java 17 e Rust antes de chamar `buildozer -v android debug`. O wrapper usa `subprocess.run(..., check=True)`; não disfarça falhas como sucesso. Em execução root, responde somente ao aviso do Buildozer; o aceite das licenças Android é independente. No terminal comum, o SDK pode solicitar confirmação interativa.
+Não é necessário ativar o ambiente. `build_android.py` prepara PATH, Java 17 e Rust antes de chamar `scripts/stable_buildozer.py -v android debug`. O wrapper usa `subprocess.run(..., check=True)`; não disfarça falhas como sucesso. Em execução root, responde somente ao aviso do Buildozer; o aceite das licenças Android é independente. No terminal comum, o SDK pode solicitar confirmação interativa.
 
 Para guardar a saída sem perder o código de erro:
 

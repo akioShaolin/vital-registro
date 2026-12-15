@@ -4,15 +4,29 @@ Mudanças relevantes, em estrutura inspirada no Keep a Changelog. As versões 0.
 
 ## [Unreleased]
 
-### v0.4.0 em preparação
+## [0.4.0] - 2026-12-15
 
-- Saturação com pulso, migração protegida para schema 3, exportação CSV 3 e leitura de CSV 2.
-- Gráficos com até duas grandezas, seleção por horário, zoom e deslocamento. Histórico com filtros compartilhados e sem limite de duas grandezas.
-- Tema e som locais, feedback visual, integração com Voltar moderno e seleção de Build Tools estáveis. [Validação pendente no Android](docs/V040.md).
+### Novas funcionalidades
+- Saturação com pulso do oxímetro. Série de pulso compartilhada com pressão. Tema e som persistentes.
+
+### Melhorias
+- Até duas grandezas em eixos independentes, seleção por horário, pinça, toque duplo, deslocamento e restauração. Histórico com os mesmos filtros sem limite de duas grandezas.
+
+### Correções
+- Integração de Voltar com a API 33+ e filtragem de Build Tools preliminares no processo de compilação.
+
+### Compatibilidade
+- Migração transacional do schema 2 para 3 com cópia local. Exportação CSV 3 e leitura de CSV 2 e 3. **Certificados debug diferentes impedem atualizar diretamente o APK da v0.3.0.** Exporte antes de qualquer mudança.
+
+### Alterações técnicas
+- Preferências locais separadas das medições, clique WAV empacotado e lógica de eixos independente da interface. API 36 e NDK 29 mantidos.
+
+### Validação
+- 107 testes e dois smokes desktop aprovados. Aprovação manual geral do autor no Samsung Galaxy M55. [Evidências e limites](docs/VALIDATION.md).
 
 ## [0.3.0] - 2026-12-09
 
-Release de código-fonte; APK e build-info próprios ainda pendentes. Veja as [notas](docs/releases/v0.3.0/RELEASE_NOTES.md).
+Código-fonte, APK e build-info disponíveis. Veja as [notas](docs/releases/v0.3.0/RELEASE_NOTES.md).
 
 ### Added
 

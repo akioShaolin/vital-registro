@@ -1,5 +1,12 @@
 # CSV e persistência na v0.4.0
 
+| Aplicativo | Schema SQLite | Exporta CSV | Importa CSV |
+| --- | --- | --- | --- |
+| 0.2 e 0.3 | 2 | 2 | 2 |
+| 0.4 | 3 | 3 | 2 e 3 |
+
+A série de pulso consulta o campo pulse dos registros de pressão e saturação. Cada origem conserva UUID e horário, inclusive em empates. A migração depende de acesso ao banco anterior. Os certificados dos APKs 0.3 e 0.4 publicados são diferentes. Preserve a instalação e faça cópia externa do CSV antes de qualquer mudança.
+
 ## Schema 3
 
 Ao abrir o schema 2, o aplicativo reserva a escrita com BEGIN IMMEDIATE, copia o banco pela API de backup do SQLite para schema2-UUID.sqlite3 na mesma pasta e verifica a integridade da cópia. Recria a tabela em transação, copia as colunas antigas por nome, valida os registros, restaura o índice e atualiza a versão. Uma falha reverte as mudanças. A cópia contém dados pessoais e precisa de espaço livre. Não há restauração automática ou downgrade. Preserve o CSV externo antes da atualização.

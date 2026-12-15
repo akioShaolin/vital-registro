@@ -1,13 +1,12 @@
-# v0.4.0 em desenvolvimento
-
-A próxima MINOR acrescenta saturação, migra o banco do schema 2 para 3 e passa a exportar CSV 3 com leitura das versões 2 e 3. A tag v0.4.0 permanece planejada.
-
 # Versionamento
 
-## v0.3.0 — código-fonte publicado
+## v0.4.0
 
-A v0.3.0 é uma nova MINOR por acrescentar recursos de interface, mantendo schema SQLite 2 e CSV formato 2. `vitalregistro/__init__.py` e `buildozer.spec` usam 0.3.0; a tag é `v0.3.0`, publicada com Release normal de código-fonte em 09/12/2026. APK e build-info desta versão continuam pendentes. A referência v0.2.0 abaixo é histórica e não identifica builds v0.3.0. Veja [V030.md](V030.md).
+Esta MINOR acrescenta saturação e evolui o schema e o CSV de 2 para 3. A tag aponta para e4bff3c, origem do APK. A documentação na main é posterior. O versionCode Android passou de 1024300 para 1024400. O aumento não elimina a exigência de assinatura compatível.
 
+## v0.3.0
+
+Em 09/12/2026, a v0.3.0 manteve o schema 2 e o CSV 2. A tag permanece em 95dfe4b. [APK e metadados](releases/v0.3.0/RELEASE_NOTES.md).
 
 O VitalRegistro usa `MAJOR.MINOR.PATCH` para a versão do aplicativo. Enquanto estiver em `0.x`, o projeto está em desenvolvimento e pode introduzir incompatibilidades em versões MINOR, sempre destacadas no changelog e nas notas da release. O número da versão não comprova estabilidade nem validação em aparelho.
 

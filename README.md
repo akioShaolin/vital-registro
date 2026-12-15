@@ -6,9 +6,15 @@ Aplicativo Android open source desenvolvido em Python/Kivy para registrar mediç
 
 O VitalRegistro surgiu de uma necessidade pessoal: após algumas semanas com dores frequentes na nuca, o autor comprou um aparelho de pressão arterial e decidiu organizar as medições em um histórico. Esse foi o motivo para começar o acompanhamento; não foi estabelecida uma relação entre o sintoma e pressão arterial elevada. Registra pressão sistólica/diastólica e pulso, peso, saturação e glicemia em mg/dL, em registros separados. **Data e horário são editáveis** e representam o momento real da medição, mesmo quando ela é inserida posteriormente.
 
-**v0.4.0 em desenvolvimento.** Confira as [notas preliminares](docs/releases/v0.4.0/RELEASE_NOTES.md), o [guia de uso e validação](docs/V040.md) e os [testes](docs/VALIDATION.md). A [v0.3.0](docs/releases/v0.3.0/RELEASE_NOTES.md) foi publicada em código-fonte. As capturas são da v0.2.0.
+**Versão atual · [VitalRegistro v0.4.0](https://github.com/akioShaolin/vital-registro/releases/tag/v0.4.0)** · [Guia de uso](docs/V040.md) · [Validação](docs/VALIDATION.md)
 
-**Antes de atualizar**, exporte o CSV e guarde uma cópia externa. A v0.4.0 faz uma cópia local do banco das versões 0.2 e 0.3 e migra o schema 2 para 3. As versões antigas não leem o novo banco. O arquivo da v0.1.0 continua separado, sem migração ou importação.
+## Instalação e atualização
+
+**Atualização direta bloqueada entre os APKs publicados da v0.3.0 e da v0.4.0.** O pacote é igual, mas os certificados debug são diferentes. Antes de qualquer mudança, exporte o histórico, guarde uma cópia fora do aparelho e confira o conteúdo. Não desinstale nem limpe os dados para contornar o bloqueio. Mantenha a instalação anterior até ter um APK assinado com a chave correspondente ou use outro aparelho com a v0.4.0 para importar e conferir o CSV 2.
+
+Em um dispositivo ARM64 com Android 7 ou superior sem instalação anterior, baixe o [APK debug](https://github.com/akioShaolin/vital-registro/releases/download/v0.4.0/vitalregistro-0.4.0-arm64-v8a-debug.apk). Compare o SHA-256 com `9dbc6e61d8fa0ee21028b1dc8885e0083b4373c914efdd5f091eb0c2d6781298` usando `Get-FileHash` no PowerShell ou `sha256sum` no Linux. Abra o arquivo e confirme no instalador Android. Caso precise autorizar a origem, remova a autorização depois. A distribuição é de desenvolvimento, fora da Play Store.
+
+Em atualizações com assinatura compatível, a primeira abertura cria uma cópia local e migra o banco das versões 0.2 e 0.3 do schema 2 para 3. Versões anteriores não leem o banco novo. Preserve o CSV externo. O histórico da v0.1.0 continua separado.
 
 Funciona offline, sem anúncios, conta, assinatura ou telemetria. Os dados ficam no dispositivo. O histórico editável e os gráficos ajudam a apresentar medições organizadas a um médico ou outro profissional de saúde. **O VitalRegistro registra, organiza, apresenta e exporta dados; não realiza diagnóstico, não classifica automaticamente condições médicas e não substitui avaliação profissional.**
 
@@ -37,26 +43,15 @@ Selecione **Período personalizado**, escolha **Data inicial** e **Data final** 
 
 O intervalo aplicado aparece abaixo do seletor, com **Alterar intervalo**, e permanece ao trocar entre pressão, pulso, peso, saturação e glicemia. Os três períodos predefinidos continuam disponíveis. Nenhuma medição é interpolada ou criada para preencher dias vazios.
 
-## Screenshots
+## Capturas Android da v0.4.0
 
-Capturas Android do fluxo v0.2.0 fornecidas pelo autor, com **dados fictícios autorizados para publicação**. Foi removida somente a barra superior do sistema; textos, valores, gráficos e interface foram preservados. As imagens documentam os estados mostrados, sem substituir a validação completa dos fluxos.
+Dados fictícios. Da esquerda para a direita, tela inicial no tema escuro, comparação de glicemia e pressão e filtro de jejum.
 
-<table>
-  <tr><th>Home</th><th>Histórico geral</th><th>Data rolante</th></tr>
-  <tr>
-    <td><img src="docs/screenshots/v0.2.0/home-v020.png" width="220" alt="Home com exportação e importação CSV"></td>
-    <td><img src="docs/screenshots/v0.2.0/historico-geral-v020.png" width="220" alt="Histórico com pressão, peso e glicemia fictícios"></td>
-    <td><img src="docs/screenshots/v0.2.0/seletor-data-rolante.png" width="220" alt="Colunas rolantes de dia, mês e ano"></td>
-  </tr>
-  <tr><th>Glicemia</th><th>Ponto do gráfico</th><th>Duplicatas na importação</th></tr>
-  <tr>
-    <td><img src="docs/screenshots/v0.2.0/glicemia-contextos-de-medicao.png" width="220" alt="Formulário de glicemia com opções de contexto"></td>
-    <td><img src="docs/screenshots/v0.2.0/grafico-pressao-tooltip-diastolica.png" width="220" alt="Rótulo de diastólica com data, horário e valor"></td>
-    <td><img src="docs/screenshots/v0.2.0/importacao-8-duplicatas.png" width="220" alt="Prévia mostrando oito duplicatas idênticas e nenhum registro novo"></td>
-  </tr>
-</table>
+<img src="docs/screenshots/v0.4.0/escuro.png" width="210" alt="Tela inicial escura">
+<img src="docs/screenshots/v0.4.0/dois-eixos.png" width="210" alt="Glicemia à esquerda e pressão à direita">
+<img src="docs/screenshots/v0.4.0/jejum.png" width="210" alt="Glicemia em jejum no intervalo escolhido">
 
-Veja a [galeria completa e os limites da evidência](docs/screenshots/v0.2.0/README.md), incluindo seletor de horário, formulário de pressão, gráfico de glicemia e prévia de importação. As [capturas históricas v0.1.0](docs/screenshots/README.md#capturas-históricas-v010) e a [apresentação original](docs/images/apresentacao.png) continuam disponíveis.
+[Galeria atual](docs/screenshots/v0.4.0/README.md) · [Desktop v0.3.0](docs/screenshots/v0.3.0/README.md) · [Android v0.2.0](docs/screenshots/v0.2.0/README.md) · [v0.1.0](docs/screenshots/README.md)
 
 ## Tecnologias
 
@@ -133,25 +128,9 @@ python -m compileall -q main.py vitalregistro scripts tests
 
 No Windows, utilize `.\.venv\Scripts\python.exe` no lugar de `python`. Para um teste de integração da interface, com Kivy instalado e sessão gráfica, execute `python scripts/smoke_ui.py`. Ele abre a janela brevemente e usa uma pasta temporária com dados fictícios. Execute também `python scripts/smoke_v3.py` para navegação, painéis, dois eixos, campos e animações.
 
-## Android / APK
+## Compilar para Android
 
-**v0.4.0:** build ainda não executado. Gere APK e metadados novos pelo fluxo abaixo; os dados v0.2.0 preservados neste documento são históricos. Para atualizar sem perder o histórico, mantenha pacote e assinatura compatíveis; não desinstale nem limpe os dados para contornar conflito de assinatura.
-
-A compilação acontece em Linux x86_64, inclusive WSL2; não diretamente no Windows. O setup prepara CPython 3.14.7 isolado, Java 17, Buildozer e p4a `develop` em commits fixos, API 36 e NDK 29. O APK ARM64 tem mínimo Android 7 (API 24). O Python embarcado é 3.14.2, conforme as recipes fixadas do p4a.
-
-Depois de preparar as ferramentas conforme [docs/ANDROID.md](docs/ANDROID.md):
-
-```bash
-.venv-build/bin/python scripts/build_android.py
-```
-
-O [build-info da v0.2.0](docs/releases/v0.2.0/build-info.json) fornecido pelo autor registra `vitalregistro-0.2.0-arm64-v8a-debug.apk` (**26.326.438 bytes**, **DEBUG + ARM64-V8A**), produzido pelo commit `0835bab79306bbf44bf21954dff897d4f936a562`. SHA-256 e limites de validação estão nas [notas da release](docs/releases/v0.2.0/RELEASE_NOTES.md). O binário não foi inspecionado nem seu hash recalculado nesta revisão. O [JSON da v0.1.0](docs/releases/v0.1.0/build-info.json) permanece como evidência histórica separada. Os APKs ficam em `bin/`, ignorado pelo Git. A configuração não solicita permissões de internet ou armazenamento e desativa o backup automático Android. O domínio `org.vitalregistro` é um identificador técnico inicial; não representa a posse de um domínio web.
-
-## Google Colab
-
-Abra [`docs/build_colab.ipynb`](docs/build_colab.ipynb) no Colab. O notebook clona `https://github.com/akioShaolin/vital-registro.git`, instala ferramentas, executa testes, compila e oferece download do APK. Publique as alterações do fluxo nesse repositório antes de executar. Não contém token nem depende do Google Drive. É necessário acesso à internet **no ambiente de compilação** para baixar ferramentas e código.
-
-O build documentado da v0.2.0 utilizou kernel Colab **Python 3.13.16** (na v0.1.0: 3.13.15). O notebook prepara o Python de build 3.14.7 separadamente, sem substituir esse kernel. A cadeia de build foi preservada na v0.2.0; os testes de hardware confirmados e as verificações pendentes estão em [VALIDATION.md](docs/VALIDATION.md). Veja a [matriz e as fontes oficiais](docs/ANDROID.md).
+Abra o [notebook do Colab](docs/build_colab.ipynb) em uma sessão Linux limpa, confira a revisão clonada e execute as células em ordem. Revise as licenças do SDK antes de aceitar. Baixe o APK e o JSON de bin/. Para Linux e detalhes de versões, consulte o [guia Android](docs/ANDROID.md). O build documentado usou kernel Python 3.13.18, CPython isolado 3.14.7, API 36 e NDK 29. O [registro do build](docs/releases/v0.4.0/build-info.json) identifica a origem da tag.
 
 ## Armazenamento dos dados
 
@@ -159,7 +138,7 @@ O arquivo `vitalregistro-v2.sqlite3` (schema 3) fica no diretório retornado por
 
 O banco pessoal **não faz parte do repositório**. As gravações são transacionais e registros têm UUID permanente. Uma falha de leitura não provoca recriação destrutiva do banco. Desinstalar o aplicativo ou limpar seus dados pode remover o histórico: exporte antes se quiser preservá-lo. O SQLite não é criptografado pelo aplicativo.
 
-**Armazenamento exclusivamente local:** não há conta online, sincronização ou backup em nuvem. Perder ou danificar o aparelho, formatá-lo ou remover o aplicativo com seus dados pode resultar na perda do histórico. A exportação CSV é o mecanismo disponível para manter uma cópia externa; guarde essa cópia fora do aparelho se quiser protegê-la também contra perda do dispositivo. A v0.2.0 permite reimportar seu próprio CSV mediante seleção, prévia e confirmação; a cópia da migração fica no próprio dispositivo.
+**Armazenamento exclusivamente local:** não há conta online, sincronização ou backup em nuvem. Perder ou danificar o aparelho, formatá-lo ou remover o aplicativo com seus dados pode resultar na perda do histórico. A exportação CSV é o mecanismo disponível para manter uma cópia externa; guarde essa cópia fora do aparelho se quiser protegê-la também contra perda do dispositivo. A v0.4.0 permite reimportar seu próprio CSV mediante seleção, prévia e confirmação; a cópia da migração fica no próprio dispositivo.
 
 ## Exportação e importação CSV
 
@@ -174,8 +153,6 @@ Limites de leitura: 10 MiB e 20.000 linhas de dados por arquivo. CSV da v0.1.0 n
 
 Observações são preservadas literalmente. Ao abrir CSV em planilhas, importe observações como texto, inclusive se começarem com `=`, `+`, `-` ou `@`.
 
-**A validação completa do SAF real, dos gestos touchscreen e do comportamento Android da v0.2.0 continua pendente.** As capturas mostram estados da interface, incluindo prévias de importação e um tooltip, sem comprovar o round-trip completo ou a ergonomia dos gestos. Testes de adaptadores com simulações e smoke desktop não substituem essa etapa.
-
 ## Privacidade
 
 - Funcionamento local, sem telemetria, analytics, publicidade ou login.
@@ -186,7 +163,7 @@ Observações são preservadas literalmente. Ao abrir CSV em planilhas, importe 
 
 ## Limitações conhecidas
 
-- A confirmação de uso no Samsung Galaxy M55 refere-se à v0.1.0. As capturas v0.2.0 fornecem evidência visual parcial; a validação completa continua pendente, inclusive pickers, tooltips, importação/exportação e preservação do banco antigo.
+- O proprietário aprovou a v0.4.0 no Galaxy M55. Faltam resultados individuais para o SAF, Voltar, teclado, gestos e ciclo de vida.
 - Sem sincronização ou criptografia própria. Timestamp representa data/hora local, sem conversão de fuso e com precisão de minuto.
 - Bancos e CSVs v0.1.0 não são convertidos. Importações com conflitos devem ser resolvidas pelo usuário antes de tentar novamente.
 - Gráficos mostram todas as medições do período; históricos grandes podem ficar densos. A lista limita widgets por lote, mas lê o histórico completo do banco.
@@ -213,6 +190,6 @@ Disponível sob a [MIT License](LICENSE).
 
 Conheça a história do VitalRegistro, sua motivação, desenvolvimento e evolução na Galeria-2048.
 
-[Conheça o projeto na Galeria-2048](https://www.galeria-2048.com.br/projetos/vital-registro/)
-
 O link também aparece ao final da Home. Ele só abre mediante toque, no navegador externo, sem WebView, conexões automáticas ou envio de registros/identificadores. O aplicativo continua offline e sem permissão de internet; somente o navegador precisará de conexão para carregar a página. Falhas ao abrir o navegador são informadas no aplicativo.
+
+[Conheça o projeto na Galeria-2048](https://www.galeria-2048.com.br/projetos/vital-registro/)
