@@ -16,15 +16,15 @@ def exercise_complements(app):
                          ("glicemia",dict(glucose=96,context="jejum"))]:
         for moment in [datetime(2024,2,29),datetime(2024,2,29,23,59),datetime(2024,3,1)]:
             app.repo.create(Measurement(moment,kind,**fields))
-    app.period.text="Todos os registros"
-    app.metric.text="Pressão"
+    app.filters.spinner.text="Todos os registros"
+    app.filters.select(["Pressão"])
     app.show_charts()
     yield
     before=list(app.chart.records)
-    app.period.text=CUSTOM
+    app.filters.spinner.text=CUSTOM
     yield
-    editor=app.range_editor
-    assert editor is not None and app.period.text=="Todos os registros"
+    editor=app.filters.editor
+    assert editor is not None and app.filters.spinner.text=="Todos os registros"
     Window.screenshot(name="runtime/v3-period-editor.png")
     editor.start=date(2024,2,29); editor.end=date(2024,2,29); editor.refresh()
     # Real date wheel is reused; Back dismisses it before the range dialog.
@@ -33,50 +33,50 @@ def exercise_complements(app):
     assert any(isinstance(w,DateWheelPicker) for child in Window.children for w in child.walk())
     Window.dispatch("on_keyboard",27,0,"",[])
     yield
-    assert app.range_editor is editor
+    assert app.filters.editor is editor
     editor.popup.dismiss()
     yield
-    assert app.range_editor is None and app.chart.records==before
-    assert app.period.text=="Todos os registros"
-    app.period.text=CUSTOM
+    assert app.filters.editor is None and app.chart.records==before
+    assert app.filters.spinner.text=="Todos os registros"
+    app.filters.spinner.text=CUSTOM
     yield
-    editor=app.range_editor
+    editor=app.filters.editor
     editor.start=date(2024,3,1); editor.end=date(2024,2,29); editor.apply()
     assert "inicial" in editor.error.text and app.chart.records==before
     editor.start=date(2024,2,29); editor.apply()
     yield
-    assert app.period.text==CUSTOM and len(app.chart.records)==2
-    assert "29/02/2024" in app.range_controls.children[0].text
+    assert app.filters.spinner.text==CUSTOM and len(app.chart.records)==2
+    assert "29/02/2024" in app.filters.range.children[0].text
     yield
     Window.screenshot(name="runtime/v3-period-applied.png")
-    saved=app.period_filter.bounds()
-    for metric in app.metric.values:
-        app.metric.text=metric
+    saved=app.filters.state.bounds()
+    for metric in ("Pressão","Pulso","Peso","Glicemia"):
+        app.filters.select([metric])
         yield
-        assert app.period_filter.bounds()==saved and app.period.text==CUSTOM
+        assert app.filters.state.bounds()==saved and app.filters.spinner.text==CUSTOM
         assert len(app.chart.records)==2 and app.chart_count.text.startswith("2 registro")
-    app.edit_period()
+    app.filters.edit()
     yield
-    editor=app.range_editor
+    editor=app.filters.editor
     editor.start=date(2024,3,1);editor.end=date(2024,3,1);editor.apply()
     yield
     assert len(app.chart.records)==1
-    app.edit_period()
+    app.filters.edit()
     yield
-    editor=app.range_editor
+    editor=app.filters.editor
     editor.start=date(2023,1,1);editor.end=date(2023,1,1);editor.apply()
     yield
     assert app.chart.records==[] and app.chart.points==[]
-    saved=app.period_filter.custom
-    app.edit_period()
+    saved=app.filters.state.custom
+    app.filters.edit()
     yield
     Window.dispatch("on_keyboard",27,0,"",[])
     yield
-    assert app.period_filter.custom==saved and app.period.text==CUSTOM
+    assert app.filters.state.custom==saved and app.filters.spinner.text==CUSTOM
     for name in PRESETS:
-        app.period.text=name
+        app.filters.spinner.text=name
         yield
-        assert app.period_filter.selected==name and not app.range_controls.children
+        assert app.filters.state.selected==name and not app.filters.range.children
     assert len(app.chart.records)==3
     # No browser activity during construction/navigation. Only explicit button action.
     with patch("vitalregistro.app.open_gallery") as launch:

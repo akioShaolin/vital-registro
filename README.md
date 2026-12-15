@@ -1,29 +1,29 @@
 # VitalRegistro
 
-Aplicativo Android open source desenvolvido em Python/Kivy para registrar medições independentes de pressão arterial (com pulso), peso e glicemia, cada uma com data, horário e observações. Funciona offline, com armazenamento local em SQLite.
+Aplicativo Android open source desenvolvido em Python/Kivy para registrar medições independentes de pressão arterial (com pulso), peso, saturação e glicemia, cada uma com data, horário e observações. Funciona offline, com armazenamento local em SQLite.
 
 ## Sobre o projeto
 
-O VitalRegistro surgiu de uma necessidade pessoal: após algumas semanas com dores frequentes na nuca, o autor comprou um aparelho de pressão arterial e decidiu organizar as medições em um histórico. Esse foi o motivo para começar o acompanhamento; não foi estabelecida uma relação entre o sintoma e pressão arterial elevada. Registra pressão sistólica/diastólica e pulso, peso e glicemia em mg/dL, em registros separados. **Data e horário são editáveis** e representam o momento real da medição, mesmo quando ela é inserida posteriormente.
+O VitalRegistro surgiu de uma necessidade pessoal: após algumas semanas com dores frequentes na nuca, o autor comprou um aparelho de pressão arterial e decidiu organizar as medições em um histórico. Esse foi o motivo para começar o acompanhamento; não foi estabelecida uma relação entre o sintoma e pressão arterial elevada. Registra pressão sistólica/diastólica e pulso, peso, saturação e glicemia em mg/dL, em registros separados. **Data e horário são editáveis** e representam o momento real da medição, mesmo quando ela é inserida posteriormente.
 
-**v0.3.0 — Release de código-fonte (09/12/2026)**, compatível com os dados da v0.2.0 já publicada. APK e validação Android da nova versão ainda estão pendentes. Veja as [notas v0.3.0](docs/releases/v0.3.0/RELEASE_NOTES.md), as [decisões e checklist](docs/V030.md) e o [registro de validação](docs/VALIDATION.md). As capturas abaixo pertencem à v0.2.0 e não validam os recursos novos.
+**v0.4.0 em desenvolvimento.** Confira as [notas preliminares](docs/releases/v0.4.0/RELEASE_NOTES.md), o [guia de uso e validação](docs/V040.md) e os [testes](docs/VALIDATION.md). A [v0.3.0](docs/releases/v0.3.0/RELEASE_NOTES.md) foi publicada em código-fonte. As capturas são da v0.2.0.
 
-**Compatibilidade:** a v0.3.0 reutiliza o banco e CSV da v0.2.0, sem migração ou perda de UUIDs. A separação de histórico ocorreu na v0.2.0, que mantém o arquivo da v0.1.0 intacto. Não há migração nem importação de CSV v0.1.0. Ao detectar o arquivo antigo, o aplicativo avisa; não desinstale nem limpe os dados para fazer essa transição.
+**Antes de atualizar**, exporte o CSV e guarde uma cópia externa. A v0.4.0 faz uma cópia local do banco das versões 0.2 e 0.3 e migra o schema 2 para 3. As versões antigas não leem o novo banco. O arquivo da v0.1.0 continua separado, sem migração ou importação.
 
 Funciona offline, sem anúncios, conta, assinatura ou telemetria. Os dados ficam no dispositivo. O histórico editável e os gráficos ajudam a apresentar medições organizadas a um médico ou outro profissional de saúde. **O VitalRegistro registra, organiza, apresenta e exporta dados; não realiza diagnóstico, não classifica automaticamente condições médicas e não substitui avaliação profissional.**
 
 ## Funcionalidades
 
 - Criar, consultar, editar todos os campos e excluir registros com confirmação.
-- Escolher Pressão arterial, Peso ou Glicemia antes de abrir um formulário com apenas os campos pertinentes.
+- Escolher Pressão arterial, Peso, Glicemia ou Saturação antes de abrir um formulário com apenas os campos pertinentes.
 - Selecionar data e hora em colunas rolantes, com encaixe no valor central, sem teclado; inclui datas históricas e anos bissextos.
-- Histórico cronológico geral com filtros por tipo, detalhes, edição do mesmo tipo e exclusão confirmada.
+- Meus Registros permite combinar as cinco grandezas, período e contextos de glicemia. Cada UUID aparece uma vez.
 - Peso decimal com vírgula ou ponto e observações de até 5000 caracteres.
-- Gráficos de pressão, pulso, peso e glicemia: últimos 7 dias, 30 dias, todo o histórico ou **Período personalizado**. Horários diferentes no mesmo dia têm posições temporais distintas.
-- Pressão mostra sistólica/diastólica em mmHg e pulso roxo pontilhado com eixo bpm independente à direita, sem interpretação clínica.
-- Toque/clique seleciona o registro por UUID e destaca suas séries; um painel apresenta todos os valores e contexto da glicemia. Empates exatos entre registros abrem uma escolha.
+- Gráficos de pressão, pulso, peso, saturação e glicemia: últimos 7 dias, 30 dias, todo o histórico ou **Período personalizado**. Horários diferentes no mesmo dia têm posições temporais distintas.
+- Selecione até duas grandezas em ordem de eixo. Pressão reúne sistólica e diastólica. Pulso combina pressão e oxímetro. Use pinça, toque duplo, arraste e a casa para restaurar a visão.
+- Toque em um ponto para ver a medição e os demais registros visíveis do mesmo minuto. Toque fora ou use Voltar para fechar.
 - Observações curtas aparecem no painel; textos que excedem três linhas renderizadas oferecem **Ver mais** em diálogo rolável. A mesma apresentação é usada nos detalhes.
-- Botões com feedback discreto e navegação Voltar para a tela anterior, preservando descarte de alterações e confirmação de saída na Home.
+- Use os ícones de lua/sol e alto-falante na tela inicial e em Gráficos. Tema e som ficam salvos no aparelho. Os botões dão retorno visual ao toque.
 - Observações solicitam teclado textual com sugestões; disponibilidade e autocorreção dependem do IME Android e ainda precisam de validação real.
 - Contextos de glicemia: Jejum, Antes da refeição, Após a refeição e Outro; sem interpretação ou cálculo pós-prandial.
 - Exportação e importação de CSV UTF-8, com UUID, prévia, confirmação e prevenção de duplicatas. Observações preservam aspas, vírgulas e quebras de linha.
@@ -35,7 +35,7 @@ As validações numéricas apenas evitam erros de digitação; não classificam 
 
 Selecione **Período personalizado**, escolha **Data inicial** e **Data final** pelos seletores rolantes e toque em **Aplicar**. Os dois dias são incluídos integralmente; datas iguais mostram um único dia. Uma data inicial posterior à final é recusada. **Cancelar**, Voltar ou fechar o diálogo preservam o filtro anterior.
 
-O intervalo aplicado aparece abaixo do seletor, com **Alterar intervalo**, e permanece ao trocar entre pressão, pulso, peso e glicemia. Os três períodos predefinidos continuam disponíveis. Nenhuma medição é interpolada ou criada para preencher dias vazios.
+O intervalo aplicado aparece abaixo do seletor, com **Alterar intervalo**, e permanece ao trocar entre pressão, pulso, peso, saturação e glicemia. Os três períodos predefinidos continuam disponíveis. Nenhuma medição é interpolada ou criada para preencher dias vazios.
 
 ## Screenshots
 
@@ -76,7 +76,7 @@ vitalregistro/
   app.py                    # Telas e ações da interface
   models.py                 # Modelo e validação
   database.py               # Persistência SQLite / CRUD
-  export.py                 # Geração e gravação CSV formato 2
+  export.py                 # Geração e gravação CSV formato 3
   import_csv.py             # Validação, prévia e UUIDs de importação
   android_export.py         # Exportação pelo Storage Access Framework
   android_import.py         # Leitura pelo Storage Access Framework
@@ -135,7 +135,7 @@ No Windows, utilize `.\.venv\Scripts\python.exe` no lugar de `python`. Para um t
 
 ## Android / APK
 
-**v0.3.0:** build ainda não executado. Gere APK e metadados novos pelo fluxo abaixo; os dados v0.2.0 preservados neste documento são históricos. Para atualizar sem perder o histórico, mantenha pacote e assinatura compatíveis; não desinstale nem limpe os dados para contornar conflito de assinatura.
+**v0.4.0:** build ainda não executado. Gere APK e metadados novos pelo fluxo abaixo; os dados v0.2.0 preservados neste documento são históricos. Para atualizar sem perder o histórico, mantenha pacote e assinatura compatíveis; não desinstale nem limpe os dados para contornar conflito de assinatura.
 
 A compilação acontece em Linux x86_64, inclusive WSL2; não diretamente no Windows. O setup prepara CPython 3.14.7 isolado, Java 17, Buildozer e p4a `develop` em commits fixos, API 36 e NDK 29. O APK ARM64 tem mínimo Android 7 (API 24). O Python embarcado é 3.14.2, conforme as recipes fixadas do p4a.
 
@@ -155,15 +155,15 @@ O build documentado da v0.2.0 utilizou kernel Colab **Python 3.13.16** (na v0.1.
 
 ## Armazenamento dos dados
 
-O arquivo `vitalregistro-v2.sqlite3` (schema 2) fica no diretório retornado por `App.user_data_dir`, fora do código. No Windows, normalmente `%APPDATA%\vitalregistro`; no Linux, `~/.config/vitalregistro`; no Android, no armazenamento privado do aplicativo. O nome exato da pasta Android depende do pacote instalado.
+O arquivo `vitalregistro-v2.sqlite3` (schema 3) fica no diretório retornado por `App.user_data_dir`, fora do código. No Windows, normalmente `%APPDATA%\vitalregistro`; no Linux, `~/.config/vitalregistro`; no Android, no armazenamento privado do aplicativo. O nome exato da pasta Android depende do pacote instalado.
 
 O banco pessoal **não faz parte do repositório**. As gravações são transacionais e registros têm UUID permanente. Uma falha de leitura não provoca recriação destrutiva do banco. Desinstalar o aplicativo ou limpar seus dados pode remover o histórico: exporte antes se quiser preservá-lo. O SQLite não é criptografado pelo aplicativo.
 
-**Armazenamento exclusivamente local:** não há conta online, sincronização ou backup em nuvem. Perder ou danificar o aparelho, formatá-lo ou remover o aplicativo com seus dados pode resultar na perda do histórico. A exportação CSV é o mecanismo disponível para manter uma cópia externa; guarde essa cópia fora do aparelho se quiser protegê-la também contra perda do dispositivo. A v0.2.0 permite reimportar seu próprio CSV mediante seleção, prévia e confirmação; não há backup ou restauração automática.
+**Armazenamento exclusivamente local:** não há conta online, sincronização ou backup em nuvem. Perder ou danificar o aparelho, formatá-lo ou remover o aplicativo com seus dados pode resultar na perda do histórico. A exportação CSV é o mecanismo disponível para manter uma cópia externa; guarde essa cópia fora do aparelho se quiser protegê-la também contra perda do dispositivo. A v0.2.0 permite reimportar seu próprio CSV mediante seleção, prévia e confirmação; a cópia da migração fica no próprio dispositivo.
 
 ## Exportação e importação CSV
 
-Use **Exportar Dados** para copiar todo o histórico no formato 2, preservado na v0.3.0. O [formato CSV 2](docs/CSV.md) inclui UUID, tipo e timestamp ISO local (`2026-10-05T08:12`), com peso em decimal exato. A frequência das medições é livre.
+Use **Exportar Dados** para copiar todo o histórico em [CSV 3](docs/CSV.md), com UUID, horário local, peso decimal exato e coluna spo2. A importação aceita também o CSV 2 das versões 0.2 e 0.3.
 
 - **Desktop:** exporta para `exports/` na pasta de dados. **Importar CSV** abre um seletor de arquivos, inicialmente nessa pasta de dados; navegue até o CSV desejado.
 - **Android:** exporta com `ACTION_CREATE_DOCUMENT` e importa com `ACTION_OPEN_DOCUMENT` (SAF), sem permissões amplas de armazenamento. Provedores de nuvem podem aparecer se instalados; só são usados por escolha explícita do usuário.

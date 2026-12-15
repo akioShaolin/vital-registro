@@ -4,7 +4,11 @@ Mudanças relevantes, em estrutura inspirada no Keep a Changelog. As versões 0.
 
 ## [Unreleased]
 
-Sem alterações registradas.
+### v0.4.0 em preparação
+
+- Saturação com pulso, migração protegida para schema 3, exportação CSV 3 e leitura de CSV 2.
+- Gráficos com até duas grandezas, seleção por horário, zoom e deslocamento. Histórico com filtros compartilhados e sem limite de duas grandezas.
+- Tema e som locais, feedback visual, integração com Voltar moderno e seleção de Build Tools estáveis. [Validação pendente no Android](docs/V040.md).
 
 ## [0.3.0] - 2026-12-09
 

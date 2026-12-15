@@ -18,9 +18,12 @@ from .database import Repository, RepositoryError
 from .export import csv_text, save_csv
 from .models import Measurement, ValidationError, TYPES, FIELDS, CONTEXTS
 from .ui.import_flow import ImportFlow
-from .periods import PeriodFilter, PRESETS, CUSTOM
+from .ui.filters import Filters
+from .ui.style import style
+from .ui.widgets import IconButton
+from .chart_logic import METRICS, NAMES
+from kivy.utils import get_hex_from_color
 from .external_links import open_gallery
-from .ui.date_range import DateRangeEditor
 from .picker_logic import format_day
 from .navigation import Navigation
 from .chart_logic import record_text
@@ -43,20 +46,19 @@ class VitalRegistroApp(ImportFlow, App):
         self.android_insets = None
         self.scrolls = {}
         self.navigation = Navigation()
-        self.period_filter = PeriodFilter()
-        self.range_editor = None
-        self._syncing_period = False
         self.gallery_busy = False
+        self.back_bridge = None
 
     def build(self):
         Builder.load_file(str(ROOT / "vitalregistro" / "ui" / "theme.kv"))
-        Window.clearcolor = (.95, .97, 1, 1)
         # Android IME overlap is handled by the safe viewport, without panning
         # the whole interface a second time. Desktop keeps Kivy's behavior.
         Window.softinput_mode = "" if platform == "android" else "below_target"
         if platform != "android":
             Window.size = (420, 800)
         self.storage_dir = Path(self.data_dir_override or self.user_data_dir)
+        style.load(self.storage_dir, ROOT / "assets/tap.wav")
+        Window.clearcolor = style.bg
         try:
             self.repo = Repository(self.storage_dir / "vitalregistro-v2.sqlite3")
         except RepositoryError as exc:
@@ -71,7 +73,7 @@ class VitalRegistroApp(ImportFlow, App):
         self.build_history()
         self.build_charts()
         self.navigate("home")
-        Window.bind(on_keyboard=self.on_keyboard, on_touch_down=self.dismiss_chart_tooltip)
+        Window.bind(on_keyboard=self.on_keyboard, on_touch_down=self.chart_down, on_touch_move=self.chart_move, on_touch_up=self.chart_up)
         self.viewport = BoxLayout()
         self.viewport.add_widget(self.manager)
         if platform == "android":
@@ -81,6 +83,12 @@ class VitalRegistroApp(ImportFlow, App):
         return self.viewport
 
     def on_start(self):
+        if not hasattr(self, "manager"):
+            return
+        if platform == "android":
+            from .ui.android_back import BackBridge
+            self.back_bridge = BackBridge(self.go_back)
+            self.back_bridge.register()
         if (self.storage_dir / "vitalregistro.sqlite3").exists():
             self.message("Banco da v0.1.0 preservado. Desde a v0.2.0, o histórico é separado; "
                          "não importa o banco ou CSV antigo. Não limpe os dados nem desinstale "
@@ -115,6 +123,9 @@ class VitalRegistroApp(ImportFlow, App):
             header.add_widget(back)
         label = BodyLabel(text=title, bold=True, font_size="22sp")
         header.add_widget(label)
+        if name in ("home", "charts"):
+            for key in ("sound", "dark"):
+                header.add_widget(IconButton(key, lambda key=key: self.preference(key)))
         outer.add_widget(header)
         scroll = ScrollView(do_scroll_x=False)
         self.scrolls[name] = scroll
@@ -125,6 +136,16 @@ class VitalRegistroApp(ImportFlow, App):
         screen.add_widget(outer)
         self.manager.add_widget(screen)
         return content, label
+
+    def preference(self, key):
+        try:
+            style.toggle(key)
+        except OSError:
+            self.message("Não foi possível salvar a preferência.")
+        Window.clearcolor = style.bg
+        if key == "dark":
+            self.chart.redraw()
+            self.update_legend(self.filters.selected, self.chart.records)
 
     def build_home(self):
         content, _ = self.page("home", "VitalRegistro")
@@ -181,7 +202,7 @@ class VitalRegistroApp(ImportFlow, App):
         self.record_kind = kind
         self.form_fields.clear_widgets()
         self.fields = {}
-        labels = {"systolic": "Sistólica · mmHg", "diastolic": "Diastólica · mmHg", "pulse": "Pulso · bpm",
+        labels = {"spo2": "Saturação de oxigênio · %", "systolic": "Sistólica · mmHg", "diastolic": "Diastólica · mmHg", "pulse": "Pulso · bpm",
                   "weight": "Peso · kg", "glucose": "Glicemia · mg/dL", "context": "Contexto da medição",
                   "note": "Observação (opcional)"}
         for key in (*FIELDS[kind], "note"):
@@ -242,17 +263,14 @@ class VitalRegistroApp(ImportFlow, App):
             return
         self.original_fields = self.form_snapshot()
         self.navigation.saved()
-        self.history_filter.text = "Todos"
+        self.history_filters.reset()
         self.show_history()
         self.message("Registro salvo.")
 
     def build_history(self):
         content, _ = self.page("history", "Meus Registros")
         content.add_widget(button("+  Novo Registro", self.new_record, True))
-        self.history_filter = ChoiceSpinner(text="Todos", values=("Todos", *TYPES.values()),
-                                            size_hint_y=None, height=dp(48))
-        content.add_widget(self.history_filter)
-        self.history_filter.bind(text=lambda *_: self.show_history())
+        self.history_filters = Filters(content, self.show_history, history=True)
         self.history_list = column()
         content.add_widget(self.history_list)
         self.history_limit = 50
@@ -264,14 +282,13 @@ class VitalRegistroApp(ImportFlow, App):
 
     def refresh_history(self):
         try:
-            kind = next((key for key, label in TYPES.items() if label == self.history_filter.text), None)
-            rows = self.repo.list(kind=kind)
+            rows = self.history_filters.rows(self.repo, True)
         except RepositoryError as exc:
             self.message(str(exc))
             return False
         self.history_list.clear_widgets()
         if not rows:
-            self.history_list.add_widget(BodyLabel(text="Nenhum registro ainda. Comece em Novo Registro."))
+            self.history_list.add_widget(BodyLabel(text="Nenhum registro para estes filtros."))
         for record in rows[:self.history_limit]:
             text = (f"{record.measured_at:%d/%m/%Y · %H:%M}\n"
                     f"{TYPES[record.kind]} · {record.summary()}")
@@ -326,6 +343,8 @@ class VitalRegistroApp(ImportFlow, App):
         self.scrolls["form"].scroll_y = 1
 
     def delete_record(self, record_id):
+        style.load(self.storage_dir, ROOT / "assets/tap.wav")
+        Window.clearcolor = style.bg
         try:
             self.repo.delete(record_id)
         except RepositoryError as exc:
@@ -335,57 +354,27 @@ class VitalRegistroApp(ImportFlow, App):
 
     def build_charts(self):
         content, _ = self.page("charts", "Gráficos")
-        self.metric = ChoiceSpinner(text="Pressão", values=("Pressão", "Pulso", "Peso", "Glicemia"), size_hint_y=None, height=dp(48))
-        self.period = ChoiceSpinner(text="Últimos 7 dias", values=(*PRESETS, CUSTOM),
-                              size_hint_y=None, height=dp(48))
-        content.add_widget(self.metric)
-        content.add_widget(self.period)
-        self.range_controls = column()
-        content.add_widget(self.range_controls)
-        self.legend = BodyLabel(text="")
-        content.add_widget(self.legend)
-        self.chart = HistoryChart(size_hint_y=None, height=dp(300))
+        content.add_widget(BodyLabel(text="Selecione até duas grandezas", font_size="14sp"))
+        self.filters = Filters(content, self.refresh_chart)
+        self.chart = HistoryChart(size_hint_y=None, height=dp(280))
+        tools = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(6))
+        self.zoom_label = BodyLabel(font_size="13sp")
+        self.chart.bind(zoom_level=lambda _, z: setattr(self.zoom_label, "text", f"Zoom {z:.1f}×"))
+        tools.add_widget(self.zoom_label)
+        for text, factor in (("−", 1/1.5), ("+", 1.5)):
+            item = button(text, lambda factor=factor: self.chart.zoom_at(factor))
+            item.size_hint_x = None
+            item.width = dp(44)
+            item.height = dp(44)
+            tools.add_widget(item)
+        tools.add_widget(IconButton("home", self.chart.reset))
+        content.add_widget(tools)
         content.add_widget(self.chart)
-        content.add_widget(BodyLabel(text="Toque em um marcador para ver a medição completa."))
-        self.chart_count = BodyLabel(text="")
+        self.legend = BodyLabel(markup=True, font_size="14sp")
+        content.add_widget(self.legend)
+        self.chart_count = BodyLabel(font_size="14sp")
         content.add_widget(self.chart_count)
-        self.metric.bind(text=self.refresh_chart)
-        self.period.bind(text=self.change_period)
-
-    def sync_period(self):
-        self._syncing_period = True
-        try:
-            self.period.text = self.period_filter.selected
-        finally:
-            self._syncing_period = False
-        self.range_controls.clear_widgets()
-        if self.period_filter.selected == CUSTOM:
-            start, end = self.period_filter.custom
-            control = button(f"{format_day(start)} — {format_day(end)}\nAlterar intervalo", self.edit_period)
-            control.height = dp(68)
-            self.range_controls.add_widget(control)
-
-    def change_period(self, _, name):
-        if self._syncing_period:
-            return
-        if name == CUSTOM:
-            # Restore applied selection until the editor confirms a valid draft.
-            self.sync_period()
-            self.edit_period()
-        else:
-            self.period_filter.preset(name)
-            self.sync_period()
-            self.refresh_chart()
-
-    def edit_period(self):
-        if self.range_editor is not None:
-            return
-        def applied(start, end):
-            self.period_filter.apply(start, end)
-            self.sync_period()
-            self.refresh_chart()
-        self.range_editor = DateRangeEditor(*self.period_filter.draft(), applied)
-        self.range_editor.popup.bind(on_dismiss=lambda *_: setattr(self, "range_editor", None))
+        content.add_widget(BodyLabel(text="Pinça ou toque duplo para ampliar. Arraste para explorar.", font_size="14sp"))
 
     def show_charts(self):
         self.refresh_chart()
@@ -393,27 +382,27 @@ class VitalRegistroApp(ImportFlow, App):
 
     def refresh_chart(self, *_):
         try:
-            kind = {"Pressão": "pressao", "Pulso": "pressao", "Peso": "peso", "Glicemia": "glicemia"}[self.metric.text]
-            records = self.repo.list(*self.period_filter.bounds(), newest_first=False, kind=kind)
+            records = self.filters.rows(self.repo, False)
         except RepositoryError as exc:
             self.message(str(exc))
             return
-        if self.metric.text == "Pressão":
-            series = [("systolic", (1, .22, .3, 1)), ("diastolic", (.08, .42, .8, 1)),
-                      ("pulse", (.5, .22, .7, 1))]
-            self.legend.text = "Sistólica: vermelha · Diastólica: azul (mmHg)\nPulso: roxo pontilhado, quadrados (bpm)"
-        elif self.metric.text == "Pulso":
-            series = [("pulse", (.0, .55, .5, 1))]
-            self.legend.text = "Pulso · bpm"
-        elif self.metric.text == "Peso":
-            series = [("weight", (.08, .42, .8, 1))]
-            self.legend.text = "Peso · kg"
-        else:
-            series = [("glucose", (.4, .25, .65, 1))]
-            self.legend.text = "Glicemia · mg/dL"
-        self.chart.set_data(records, series)
+        chosen = self.filters.selected
+        self.chart.set_data(records, chosen, self.filters.state.bounds())
+        self.zoom_label.text = "Zoom 1.0×"
+        self.update_legend(chosen, records)
+
+    def update_legend(self, chosen, records):
+        lines = []
+        for side, name in zip(("Esq.", "Dir."), chosen):
+            unit, fields = METRICS[name]
+            names = " · ".join(f"[color={get_hex_from_color(style.series[f])}]{NAMES[f]}[/color]" for f in fields)
+            empty = not any(getattr(r, fields[0]) is not None for r in records)
+            lines.append(f"{side}  {names} ({unit})" + (" · sem dados" if empty else ""))
+        self.legend.text = "\n".join(lines)
         self.chart_count.text = ("1 registro. Cada ponto representa uma medição." if len(records) == 1
-                                else f"{len(records)} registro(s). As linhas apenas conectam medições.")
+                                 else f"{len(records)} registro(s) no período.")
+        if "Glicemia" in chosen and not self.filters.contexts:
+            self.chart_count.text += " Nenhum contexto de glicemia selecionado."
 
     def export_records(self):
         try:
@@ -466,7 +455,11 @@ class VitalRegistroApp(ImportFlow, App):
         self.manager.current = self.navigation.visit(screen)
 
     def go_back(self):
-        # Modals and dropdowns own Back before screen history.
+        if self.manager.current == "form":
+            for field in self.fields.values():
+                if getattr(field, "focus", False):
+                    field.focus = False
+                    return
         for widget in list(Window.children):
             if isinstance(widget, ModalView):
                 widget.dismiss()
@@ -476,12 +469,7 @@ class VitalRegistroApp(ImportFlow, App):
                 if isinstance(widget, ChoiceSpinner) and widget.is_open:
                     widget.is_open = False
                     return
-        focused = [f for f in self.fields.values() if getattr(f, "focus", False)]
-        if focused:
-            for field in focused:
-                field.focus = False
-            return
-        if self.chart.tooltip:
+        if self.chart.tooltip or self.chart.pending:
             self.chart.hide_tooltip()
             return
         if self.navigation.current == "home":
@@ -494,13 +482,25 @@ class VitalRegistroApp(ImportFlow, App):
         else:
             leave()
 
-    def dismiss_chart_tooltip(self, window, touch):
-        # Window coordinates differ from chart coordinates inside a ScrollView.
-        if not self.chart.tooltip or any(isinstance(w, ModalView) for w in Window.children):
-            return
-        x, y = self.chart.to_widget(*touch.pos)
-        if not self.chart.collide_point(x, y):
-            self.chart.hide_tooltip()
+    def chart_down(self, window, touch):
+        if self.manager.current != "charts" or any(isinstance(w, ModalView) for w in Window.children):
+            return False
+        if Window.children[0] is not self.root or self.filters.spinner.is_open:
+            return False
+        scroll = self.scrolls["charts"]
+        if scroll.collide_point(*scroll.parent.to_widget(*touch.pos)):
+            if self.chart.begin(touch):
+                return True
+            if self.chart.tooltip and self.chart.tooltip.collide_point(*self.chart.to_widget(*touch.pos)):
+                return False
+        self.chart.hide_tooltip()
+        return False
+
+    def chart_move(self, window, touch):
+        return self.chart.move(touch, self.scrolls["charts"])
+
+    def chart_up(self, window, touch):
+        return self.chart.end(touch)
 
     def on_keyboard(self, window, key, *_):
         if key in (27, 1001):
@@ -519,6 +519,8 @@ class VitalRegistroApp(ImportFlow, App):
             self.android_insets.start()
 
     def on_stop(self):
+        if self.back_bridge:
+            self.back_bridge.unregister()
         if self.android_insets:
             self.android_insets.stop()
-        Window.unbind(on_keyboard=self.on_keyboard, on_touch_down=self.dismiss_chart_tooltip)
+        Window.unbind(on_keyboard=self.on_keyboard, on_touch_down=self.chart_down, on_touch_move=self.chart_move, on_touch_up=self.chart_up)

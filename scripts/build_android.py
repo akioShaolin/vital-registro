@@ -14,7 +14,7 @@ def build():
     # Colab is root: answer only Buildozer's explicit root warning.
     # SDK licenses remain governed by android.accept_sdk_license in the spec.
     options = {"input": "y\n", "text": True} if os.geteuid() == 0 else {}
-    subprocess.run([str(ROOT / ".venv-build/bin/buildozer"), "-v", "android", "debug"],
+    subprocess.run([str(ROOT / ".venv-build/bin/python"), "scripts/stable_buildozer.py", "-v", "android", "debug"],
                    cwd=ROOT, env=env, check=True, **options)
     subprocess.run(["git", "-C", str(ROOT / ".buildozer/android/platform/python-for-android"),
                     "rev-parse", "HEAD"], check=True)

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-from .export import HEADER, FORMAT_VERSION
+from .export import OLD_HEADER, HEADER, FORMAT_VERSION
 from .models import Measurement, ValidationError
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -34,12 +34,20 @@ class ImportPreview:
                  if self.errors or self.conflicts else "\nA importação adiciona registros; não substitui o histórico."))
 
 
-def _record(row):
+def _record(row, legacy):
+    if legacy:
+        if len(row) != len(OLD_HEADER) or row[0] != "2" or row[2] == "saturacao":
+            raise ValidationError("Linha incompatível com CSV 2.")
+        row = [FORMAT_VERSION, *row[1:], ""]
     if len(row) != len(HEADER) or row[0] != FORMAT_VERSION:
         raise ValidationError("Quantidade de colunas ou versão do formato inválida.")
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}", row[3]):
         raise ValidationError("Timestamp deve usar AAAA-MM-DDTHH:MM, sem fuso.")
     values = {}
+    if row[11]:
+        if not re.fullmatch("[0-9]+", row[11]):
+            raise ValidationError("SpO₂ inválida.")
+        values["spo2"] = int(row[11])
     for name, value in zip(("systolic", "diastolic", "pulse", "weight", "glucose", "context"), row[4:10]):
         if value != "":
             if name in ("systolic", "diastolic", "pulse", "glucose"):
@@ -64,8 +72,9 @@ def preview_csv(payload, existing=()):
         raise ValidationError("Selecione um CSV codificado em UTF-8.") from exc
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     try:
-        if next(reader, None) != list(HEADER):
-            raise ValidationError("Cabeçalho incompatível. Use uma exportação v0.2.0 (formato 2).")
+        header = next(reader, None)
+        if header not in (list(HEADER), list(OLD_HEADER)):
+            raise ValidationError("Cabeçalho incompatível. Use uma exportação de formato 2 ou 3.")
     except csv.Error as exc:
         raise ValidationError("Cabeçalho CSV malformado.") from exc
     seen = {r.id: r for r in existing}
@@ -77,7 +86,7 @@ def preview_csv(payload, existing=()):
             if total > MAX_RECORDS:
                 raise ValidationError("CSV excede o limite de 20000 registros.")
             try:
-                record = _record(row)
+                record = _record(row, header == list(OLD_HEADER))
             except (ValueError, InvalidOperation) as exc:
                 message = str(exc) if isinstance(exc, ValidationError) else "Data ou número inválido."
                 errors.append(f"Linha {reader.line_num}: {message}")

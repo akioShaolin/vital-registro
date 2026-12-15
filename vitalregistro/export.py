@@ -3,9 +3,12 @@
 import csv
 import io
 
-FORMAT_VERSION = "2"
-HEADER = ("formato", "id", "tipo", "timestamp", "sistolica", "diastolica", "pulso",
+FORMAT_VERSION = "3"
+OLD_HEADER = ("formato", "id", "tipo", "timestamp", "sistolica", "diastolica", "pulso",
           "peso", "glicemia", "contexto", "observacao")
+
+
+HEADER = OLD_HEADER + ("spo2",)
 
 
 def csv_text(records):
@@ -16,7 +19,7 @@ def csv_text(records):
         writer.writerow((FORMAT_VERSION, row.id, row.kind, row.measured_at.isoformat(timespec="minutes"),
                          row.systolic, row.diastolic, row.pulse,
                          format(row.weight, "f") if row.weight is not None else None,
-                         row.glucose, row.context, row.note))
+                         row.glucose, row.context, row.note, row.spo2))
     return output.getvalue()
 
 

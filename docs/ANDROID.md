@@ -1,11 +1,10 @@
 # Compilação Android e Google Colab
 
-## v0.3.0: build e validação pendentes
+## v0.4.0 em preparação
 
-O spec atual usa versão **0.3.0** e preserva integralmente a cadeia de ferramentas, permissões e ARM64. As mudanças usam somente APIs do Kivy 2.3.1 e biblioteca padrão; não exigem novas recipes. Não foi compilado APK v0.3.0 neste ambiente Windows. Execute o fluxo Linux/Colab abaixo na revisão correta e guarde novos APK e build-info. Para upgrade mantendo dados, preserve o pacote e a assinatura anterior; o nome do banco continua `vitalregistro-v2.sqlite3`, schema 2, CSV 2. Confira [o checklist Android v0.3.0](V030.md#checklist-no-samsung-galaxy-m55--android-16). Os registros v0.1.0/v0.2.0 abaixo são históricos, não validação da v0.3.0.
+Use Linux ou Colab limpo com a revisão que contém scripts/stable_buildozer.py. Um clone público não contém mudanças locais. Confira o HEAD antes de compilar. O notebook chama scripts/build_android.py, que filtra versões preliminares na listagem do Buildozer fixado. Rodar buildozer diretamente ignora essa proteção. A seleção automática de 38.0.0rc1 levou a um pacote indisponível e à ausência do AIDL na tentativa anterior. Procure “Stable Android Build Tools” e confirme a instalação e o AIDL no log. Um SDK com previews já instaladas pode interferir. Revise o método privado se mudar o Buildozer.
 
-
-A revisão atual prepara **v0.2.0**. Somente a versão do aplicativo mudou no spec; a cadeia abaixo permanece fixa. As evidências do APK v0.1.0 são históricas e não validam v0.2.0. Novo banco e CSV incompatíveis com v0.1.0: veja [CSV.md](CSV.md).
+Mantidos API 36, mínimo 24, NDK 29, Java 17, ARM64 e as versões abaixo. Confira assets/tap.wav no pacote de fontes do APK, manifesto, permissões e áudio real. Compare o certificado antigo e o novo com apksigner verify --print-certs antes de atualizar. Sessões descartáveis podem gerar chaves debug diferentes. Não desinstale nem limpe dados para contornar isso. Veja [migração](CSV.md) e [validação](V040.md). Ainda sem APK validado da v0.4.0.
 
 ## Por que o fluxo mudou
 

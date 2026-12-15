@@ -26,7 +26,7 @@ def hit_points(points, x, y, tolerance):
 
 
 def point_text(point):
-    labels = {"systolic": ("Sistólica", "mmHg"), "diastolic": ("Diastólica", "mmHg"),
+    labels = {"spo2": ("SpO₂", "%"), "systolic": ("Sistólica", "mmHg"), "diastolic": ("Diastólica", "mmHg"),
               "pulse": ("Pulso", "bpm"), "weight": ("Peso", "kg"), "glucose": ("Glicemia", "mg/dL")}
     from .models import CONTEXTS
     record = point.record
@@ -75,7 +75,7 @@ def selected_points(points, record_id):
 def record_text(record):
     from .models import FIELDS, CONTEXTS
     lines = [f"{record.measured_at:%d/%m/%Y %H:%M}"]
-    labels = {"systolic": ("Sistólica", "mmHg"), "diastolic": ("Diastólica", "mmHg"),
+    labels = {"spo2": ("SpO₂", "%"), "systolic": ("Sistólica", "mmHg"), "diastolic": ("Diastólica", "mmHg"),
               "pulse": ("Pulso", "bpm"), "weight": ("Peso", "kg"), "glucose": ("Glicemia", "mg/dL")}
     for field in FIELDS[record.kind]:
         if field == "context":
@@ -85,3 +85,65 @@ def record_text(record):
             value = str(getattr(record, field)).replace(".", ",")
             lines.append(f"{label}: {value} {unit}")
     return "\n".join(lines)
+
+# Ordered metric names determine axis assignment. Pulse is a field of either source.
+METRICS = {
+    "Pressão": ("mmHg", ("systolic", "diastolic")),
+    "Pulso": ("bpm", ("pulse",)),
+    "Peso": ("kg", ("weight",)),
+    "Glicemia": ("mg/dL", ("glucose",)),
+    "Saturação": ("%", ("spo2",)),
+}
+NAMES = dict(systolic="Sistólica", diastolic="Diastólica", pulse="Pulso",
+             weight="Peso", glucose="Glicemia", spo2="SpO₂")
+
+
+def toggle_metric(selected, name, limit=2):
+    if name in selected:
+        return [item for item in selected if item != name]
+    return selected + [name] if len(selected) < limit else selected[:]
+
+
+def filtered(records, metrics, contexts):
+    fields = [f for name in metrics for f in METRICS[name][1]]
+    return list({r.id: r for r in records
+                 if (r.kind != "glicemia" or r.context in contexts)
+                 and any(getattr(r, f) is not None for f in fields)}.values())
+
+
+def axes(records, metrics):
+    if len(metrics) > 2:
+        raise ValueError("Selecione até duas grandezas.")
+    result = {}
+    for side, name in zip(("left", "right"), metrics):
+        unit, fields = METRICS[name]
+        series = {f: [r for r in records if getattr(r, f) is not None] for f in fields}
+        bounds = scale_bounds(float(getattr(r, f)) for f in fields for r in series[f])
+        result[side] = (unit, bounds, series)
+    return result
+
+
+def simultaneous(points, target):
+    return [p for p in points if p.record.id == target.record.id or
+            p.record.measured_at == target.record.measured_at]
+
+
+class Timeline:
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.zoom, self.offset = 1., 0.
+
+    def pan(self, fraction):
+        self.offset = min(1 - 1/self.zoom, max(0, self.offset - fraction/self.zoom))
+
+    def magnify(self, factor, anchor):
+        anchor = min(1, max(0, anchor))
+        fixed = self.offset + anchor/self.zoom
+        self.zoom = min(12, max(1, self.zoom * factor))
+        self.offset = fixed - anchor/self.zoom
+        self.pan(0)
+
+    def at(self, first, last, fraction):
+        return first + (last-first) * min(1, max(0, self.offset + fraction/self.zoom))

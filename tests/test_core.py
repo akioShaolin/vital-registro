@@ -122,7 +122,7 @@ class ExportTests(unittest.TestCase):
         note = 'FICTÍCIO: ação, "aspas"\nlinha dois\r\nterceira; =texto'
         rows = list(csv.reader(io.StringIO(csv_text([fictional_record(note=note)]), newline="")))
         self.assertEqual(rows[0], list(HEADER))
-        self.assertEqual(rows[1][2:], ["pressao", "2025-04-15T08:30", "120", "80", "72", "", "", "", note])
+        self.assertEqual(rows[1][2:], ["pressao", "2025-04-15T08:30", "120", "80", "72", "", "", "", note, ""])
 
     def test_utf8_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:

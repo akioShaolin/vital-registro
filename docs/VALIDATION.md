@@ -1,3 +1,9 @@
+# Validação local da v0.4.0 em desenvolvimento
+
+Em 15/12/2026, Windows, Python 3.13.3 e Kivy 2.3.1. Os 107 testes passaram, inclusive cópia e migração do schema 2, rollback com timestamp inválido, CRUD de saturação, CSV 2 e 3, filtros, eixos, seleção e janela temporal. Os exemplos de CSV foram lidos pelo importador.
+
+scripts/smoke_ui.py e scripts/smoke_v3.py passaram com dados temporários. Incluem cadastro de saturação, feedback, troca de tema, gravação de preferências, reprodução simulada, pinça e toque duplo simulados. O teste de Build Tools usa versões simuladas. Nenhum APK compilado nesta revisão. [Pendências Android](V040.md).
+
 # Validação — v0.3.0
 
 Revisão local em **09/12/2026**, Windows, Python **3.13.3**, Kivy **2.3.1**. Dados de teste exclusivamente fictícios e temporários; nenhum banco pessoal foi aberto ou convertido. As seções v0.2.0/v0.1.0 abaixo permanecem históricas.

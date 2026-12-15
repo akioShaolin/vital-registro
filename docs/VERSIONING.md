@@ -1,3 +1,7 @@
+# v0.4.0 em desenvolvimento
+
+A próxima MINOR acrescenta saturação, migra o banco do schema 2 para 3 e passa a exportar CSV 3 com leitura das versões 2 e 3. A tag v0.4.0 permanece planejada.
+
 # Versionamento
 
 ## v0.3.0 — código-fonte publicado

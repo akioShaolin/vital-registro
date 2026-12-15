@@ -9,7 +9,7 @@ from vitalregistro.import_csv import preview_csv
 
 
 class UpgradeTests(unittest.TestCase):
-    def test_v020_snapshot_reopens_without_schema_or_record_changes(self):
+    def test_v020_snapshot_migrates_without_record_changes(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "vitalregistro-v2.sqlite3"
             with closing(sqlite3.connect(path)) as db:
@@ -19,10 +19,13 @@ class UpgradeTests(unittest.TestCase):
             repo = Repository(path)
             records = repo.list(newest_first=False)
             self.assertEqual(len(records), 3)
-            with closing(sqlite3.connect(path)) as db:
+            with closing(sqlite3.connect(next(path.parent.glob("schema2-*.sqlite3")))) as db:
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
                 self.assertEqual(db.execute("SELECT type,name,sql FROM sqlite_master ORDER BY name").fetchall(), schema)
                 self.assertEqual(db.execute("SELECT * FROM measurements ORDER BY id").fetchall(), rows)
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+                self.assertEqual(db.execute("SELECT id,measured_at,kind,systolic,diastolic,pulse,weight,glucose,context,note FROM measurements ORDER BY id").fetchall(), rows)
             restored = Repository(Path(folder) / "restored.sqlite3")
             payload = csv_text(records).encode("utf-8")
             preview = preview_csv(payload, [])

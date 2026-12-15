@@ -1,9 +1,10 @@
+#:import style vitalregistro.ui.style.style
 #:import dp kivy.metrics.dp
 
 <Screen>:
     canvas.before:
         Color:
-            rgba: .95, .97, 1, 1
+            rgba: style.bg
         Rectangle:
             pos: self.pos
             size: self.size
@@ -15,20 +16,27 @@
     background_normal: ''
     background_down: ''
     background_color: 0, 0, 0, 0
-    color: (1, 1, 1, 1) if self.primary else (0.06, 0.15, 0.29, 1)
+    disabled_color: style.fg[:3] + [.42]
+    color: (1, 1, 1, 1) if self.primary else (style.fg)
     text_size: self.width - dp(20), self.height
     halign: 'center'
     valign: 'middle'
     canvas.before:
         Color:
-            rgba: (0.06, 0.38 - self.feedback * .08, 0.73 - self.feedback * .12, .5 if self.disabled else 1) if self.primary else (0.87 - self.feedback * .12, 0.93 - self.feedback * .10, 0.98 - self.feedback * .06, .5 if self.disabled else 1)
+            rgba: style.accent if self.primary else style.panel
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+        Color:
+            rgba: (0.35, .62, 1, .45 * self.feedback + (.14 if self.hovered else 0))
         RoundedRectangle:
             pos: self.pos
             size: self.size
             radius: [dp(14)]
 
 <BodyLabel>:
-    color: 0.06, 0.15, 0.29, 1
+    color: style.fg
     font_size: '16sp'
     size_hint_y: None
     height: max(dp(34), self.texture_size[1] + dp(12))
@@ -42,17 +50,17 @@
     multiline: False
     font_size: '18sp'
     padding: dp(12), dp(12)
-    foreground_color: 0.06, 0.15, 0.29, 1
+    foreground_color: style.fg
     background_normal: ''
     background_active: ''
-    background_color: 1, 1, 1, 1
+    background_color: style.panel
     cursor_color: 0.06, 0.38, 0.73, 1
 
 <ChoiceSpinner>:
     background_normal: ''
     background_down: ''
-    background_color: .87, .93, .98, 1
-    color: .06, .15, .29, 1
+    background_color: style.line if self.state == 'down' else style.panel
+    color: style.fg
     font_size: '16sp'
     text_size: self.width - dp(20), self.height
     halign: 'center'
@@ -61,8 +69,8 @@
 <ChoiceOption>:
     background_normal: ''
     background_down: ''
-    background_color: (.78, .87, .96, 1) if self.state == 'down' else (.94, .97, 1, 1)
-    color: .06, .15, .29, 1
+    background_color: style.line if self.state == 'down' else style.panel
+    color: style.fg
     font_size: '16sp'
     height: dp(52)
     text_size: self.width - dp(20), self.height

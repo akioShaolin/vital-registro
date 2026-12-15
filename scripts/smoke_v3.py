@@ -105,15 +105,16 @@ def exercise(app):
     app.go_back()
     yield
     assert app.manager.current == "history"
-    app.period.text = "Todos os registros"
+    app.filters.spinner.text = "Todos os registros"
+    app.filters.toggle("Pulso")
     app.show_charts()
     yield
     assert len(app.chart.points) == 3 and set(app.chart.scales) == {"left", "right"}
-    app.metric.is_open = True
+    app.filters.spinner.is_open = True
     yield
     Window.dispatch("on_keyboard", 27, 0, "", [])
     yield
-    assert not app.metric.is_open and app.manager.current == "charts"
+    assert not app.filters.spinner.is_open and app.manager.current == "charts"
     for point in app.chart.points:
         app.chart.select_at(point.x, point.y)
         assert len(app.chart.selected_points) == 3
@@ -155,12 +156,8 @@ def exercise(app):
     hits = app.chart.select_at(point.x, point.y)
     assert len(hits) == 2
     yield
-    choices = [w for w in popup().walk() if isinstance(w, VitalButton) and "ID:" in w.text]
-    assert len(choices) == 2
-    choices[1].dispatch("on_release")
-    yield
-    assert len({p.record.id for p in app.chart.selected_points}) == 1
-    assert len(app.chart.selected_points) == 3
+    assert len({p.record.id for p in app.chart.selected_points}) == 2
+    assert len(app.chart.selected_points) == 6
     app.chart.hide_tooltip()
     # Small-screen layout with three differing timestamps and independent pulse scale.
     app.repo.create(replace(record, id=str(uuid4()), measured_at=record.measured_at.replace(hour=21),
@@ -169,11 +166,11 @@ def exercise(app):
     app.refresh_chart()
     yield
     Window.screenshot(name="runtime/v3-dual-axis.png")
-    app.metric.text = "Pulso"
+    app.filters.select(["Pulso"])
     yield
     assert set(app.chart.scales) == {"left"}
     app.chart.show_point(app.chart.points[0])
-    assert len(app.chart.selected_points) == 1
+    assert len(app.chart.selected_points) == 2
     app.chart.hide_tooltip()
     for r in app.repo.list():
         app.repo.delete(r.id)
@@ -246,6 +243,63 @@ def exercise(app):
     assert field.text == "ação\nnoite"
     from smoke_complements import exercise_complements
     yield from exercise_complements(app)
+    from types import SimpleNamespace
+    from vitalregistro.ui.style import style
+    from unittest.mock import Mock
+    import json
+    app.start_record("saturacao")
+    app.fields["spo2"].text = "97"
+    app.fields["pulse"].text = "76"
+    app.day_button.text = "01/01/2019"
+    app.save_record()
+    yield
+    app.go_back()
+    yield
+    app.history_filters.select(["Pulso"])
+    assert any(r.spo2 == 97 for r in app.history_filters.rows(app.repo, True))
+    app.show_charts()
+    app.filters.spinner.text = "Todos os registros"
+    app.filters.select(["Saturação", "Pulso"])
+    app.filters.toggle("Peso")
+    assert app.filters.selected == ["Saturação", "Pulso"]
+    app.scrolls["charts"].scroll_y = 0
+    yield
+    app.preference("dark")
+    app.preference("sound")
+    yield
+    assert app.chart_count.color == style.fg and style.dark
+    assert json.loads(style.path.read_text()) == {"dark":True, "sound":False}
+    clip = style.clip
+    style.clip = Mock()
+    style.click()
+    style.clip.play.assert_not_called()
+    app.preference("sound")
+    style.last = 0
+    style.click()
+    style.click()
+    style.clip.play.assert_called_once()
+    style.clip = clip
+    chart = app.chart
+    def finger(uid, dx):
+        x,y = chart.to_window(chart.center_x+dx,chart.center_y)
+        return SimpleNamespace(uid=uid, pos=(x,y), x=x, y=y)
+    a,b = finger(1,-25),finger(2,25)
+    assert chart.begin(a) and chart.begin(b)
+    chart.move(finger(2,75),app.scrolls["charts"])
+    chart.end(a)
+    chart.end(b)
+    assert chart.timeline.zoom > 1
+    chart.reset()
+    for _ in range(2):
+        assert chart.begin(a) and chart.end(a)
+    assert chart.timeline.zoom > 1
+    chart.begin(a)
+    chart.move(finger(1,-55),app.scrolls["charts"])
+    chart.end(finger(1,-55))
+    assert chart.timeline.offset > 0 and not chart.tooltip
+    chart.reset()
+    assert chart.timeline.zoom == 1 and not chart.timeline.offset
+    print("V4 SMOKE: PASS", flush=True)
     print("V3 UI SMOKE: PASS (navigation, modals, fields/IME simulation, panels, UUID, axes, animation)", flush=True)
 
 

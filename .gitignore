@@ -45,3 +45,4 @@ tests/output/
 Thumbs.db
 dist/
 prints/
+ignore/

@@ -80,14 +80,14 @@ with tempfile.TemporaryDirectory() as directory:
                 app.save_record()
                 close_popups()
                 assert app.repo.get(record.id).measured_at.day == 16
-                app.history_filter.text = TYPES[kind]
+                app.history_filters.select([TYPES[kind].split()[0]])
                 assert len(app.history_list.children) == 1
-            app.history_filter.text = "Todos"
+            app.history_filters.reset()
             assert len(app.repo.list()) == 3
             app.show_charts()
-            app.period.text = "Todos os registros"
-            for metric in app.metric.values:
-                app.metric.text = metric
+            app.filters.spinner.text = "Todos os registros"
+            for metric in ("Pressão","Pulso","Peso","Glicemia"):
+                app.filters.select([metric])
                 app.refresh_chart()
                 assert len(app.chart.records) == 1
                 assert "Cada ponto" in app.chart_count.text
@@ -100,10 +100,10 @@ with tempfile.TemporaryDirectory() as directory:
             for record in app.repo.list():
                 app.repo.create(replace(record, id=str(uuid4()),
                                         measured_at=datetime.now().replace(second=0, microsecond=0)))
-            for metric in app.metric.values:
-                app.metric.text = metric
+            for metric in ("Pressão","Pulso","Peso","Glicemia"):
+                app.filters.select([metric])
                 for period in ("Últimos 7 dias", "Últimos 30 dias", "Todos os registros"):
-                    app.period.text = period
+                    app.filters.spinner.text = period
                     app.refresh_chart()
                     assert len(app.chart.records) == (2 if period == "Todos os registros" else 1)
             app.export_records()
@@ -206,8 +206,8 @@ with tempfile.TemporaryDirectory() as directory:
             assert wheel.value > 0, wheel.value
             assert not wheel._dragging
             close_popups()
-            app.metric.text = "Pressão"
-            app.period.text = "Todos os registros"
+            app.filters.select(["Pressão"])
+            app.filters.spinner.text = "Todos os registros"
             app.show_charts()
             Clock.schedule_once(touch_chart,.5)
         except Exception as exc:

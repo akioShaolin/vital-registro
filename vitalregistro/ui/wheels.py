@@ -1,3 +1,4 @@
+from .style import style
 """Touch scroll wheels, virtualized even for years 1..9999. No keyboard."""
 import calendar
 from kivy.clock import Clock
@@ -13,6 +14,9 @@ from ..picker_logic import valid_date, wheel_index, wheel_position
 class WheelRow(Button):
     wheel = ObjectProperty(None, allownone=True)
     index = NumericProperty(0)
+
+    def on_press(self):
+        style.click()
 
     def on_release(self):
         self.wheel.select(self.index)
@@ -40,8 +44,8 @@ class WheelPicker(RecycleView):
         self.selected = self.values.index(selected) if selected in self.values else 0
         self.data = [dict(text=f"{v:02}", wheel=self, index=i, font_size="20sp",
                           background_normal="", background_down="",
-                          background_color=(.78, .87, .96, 1) if i == self.selected else (.94, .97, 1, 1),
-                          color=(.06, .15, .29, 1)) for i, v in enumerate(self.values)]
+                          background_color=style.line if i == self.selected else style.panel,
+                          color=style.fg) for i, v in enumerate(self.values)]
         self.select(self.selected)
         Clock.schedule_once(lambda _: self.select(self.selected), 0)
 
@@ -60,8 +64,8 @@ class WheelPicker(RecycleView):
         self.selected = max(0, min(len(self.values)-1, int(index)))
         for i in {old, int(self.selected)}:
             if i < len(self.data):
-                self.data[i]["background_color"] = ((.78, .87, .96, 1) if i == self.selected
-                                                     else (.94, .97, 1, 1))
+                self.data[i]["background_color"] = (style.line if i == self.selected
+                                                     else style.panel)
         if old != self.selected:
             self.refresh_from_data()
         self.scroll_y = wheel_position(self.selected, len(self.values))

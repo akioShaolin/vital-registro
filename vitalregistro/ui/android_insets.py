@@ -1,5 +1,6 @@
 """Apply actual Android system-bar/IME overlap without new dependencies."""
 
+from .style import style
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.logger import Logger
@@ -41,9 +42,9 @@ class AndroidInsets:
                 view = activity.findViewById(16908290)  # android.R.id.content
                 sdk = autoclass("android.os.Build$VERSION").SDK_INT
                 # Light background: dark status/navigation icons.
-                flags = decor.getSystemUiVisibility() | 8192
-                if sdk >= 26:
-                    flags |= 16
+                mask = 8192 | (16 if sdk >= 26 else 0)
+                current = decor.getSystemUiVisibility()
+                flags = current & ~mask if style.dark else current | mask
                 if flags != decor.getSystemUiVisibility():
                     decor.setSystemUiVisibility(flags)
                 location = [0, 0]

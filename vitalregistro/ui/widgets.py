@@ -1,3 +1,5 @@
+from .style import style
+from kivy.utils import platform
 from kivy.properties import BooleanProperty, NumericProperty
 from kivy.animation import Animation
 from kivy.clock import Clock
@@ -14,18 +16,28 @@ from kivy.metrics import dp
 
 class VitalButton(Button):
     primary = BooleanProperty(False)
+    hovered = BooleanProperty(False)
     feedback = NumericProperty(0)
     animations_enabled = True  # Set VitalButton.animations_enabled = False globally.
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        if platform != "android":
+            Window.bind(mouse_pos=self.hover)
         self.bind(state=self._feedback, disabled=self._feedback)
+
+    def hover(self, window, pos):
+        self.hovered = bool(self.parent and not self.disabled and self.collide_point(*self.to_widget(*pos)))
+
+    def on_press(self):
+        if not self.disabled:
+            style.click()
 
     def _feedback(self, *_):
         Animation.cancel_all(self, "feedback")
         target = 1 if self.state == "down" and not self.disabled else 0
-        if self.animations_enabled and not self.disabled:
-            Animation(feedback=target, duration=.09 if target else .12, t="out_quad").start(self)
+        if self.animations_enabled and not self.disabled and not target:
+            Animation(feedback=target, duration=.12, t="out_quad").start(self)
         else:
             self.feedback = target
 
@@ -35,6 +47,44 @@ class VitalButton(Button):
             self.state = "down" if self.collide_point(*touch.pos) and not self.disabled else "normal"
         return result
 
+
+
+class IconButton(VitalButton):
+    def __init__(self, kind, callback):
+        super().__init__(size_hint_x=None, width=dp(44), height=dp(44))
+        self.kind = kind
+        self.bind(pos=self.paint, size=self.paint, on_release=lambda *_: callback())
+        style.bind(sound=self.paint, fg=self.paint)
+        self.paint()
+
+    def paint(self, *_):
+        from kivy.graphics import Color, Line, Ellipse
+        canvas = self.canvas.after
+        canvas.clear()
+        x,y = self.center
+        def stroke(*coords):
+            Line(points=[(x if i%2==0 else y)+dp(v) for i,v in enumerate(coords)], width=dp(1.15))
+        with canvas:
+            Color(*style.fg)
+            if self.kind == "home":
+                stroke(-11,0,0,10,11,0)
+                stroke(-8,1,-8,-9,-2,-9,-2,-3,2,-3,2,-9,8,-9,8,1)
+            elif self.kind == "sound":
+                stroke(-10,4,-6,4,0,9,0,-9,-6,-4,-10,-4,-10,4)
+                if style.sound:
+                    for r in (5,9):
+                        Line(circle=(x,y,dp(r),35,145),width=dp(1))
+                else:
+                    stroke(-10,10,10,-10)
+            elif style.dark:
+                import math
+                Line(circle=(x,y,dp(5)),width=dp(1))
+                for i in range(8):
+                    a = i*math.pi/4
+                    stroke(*(v*r for r in (8,11) for v in (math.cos(a),math.sin(a))))
+            else:
+                stroke(3,10,-3,9,-8,5,-10,0,-8,-6,-3,-9,4,-9,9,-4,10,0,
+                       6,-2,1,-1,-2,3,-1,7,3,10)
 
 
 class ExternalLinkButton(VitalButton):
@@ -123,9 +173,9 @@ class NotePreview(BoxLayout):
         # Read-only managed keyboard keeps this a scroll/select/copy viewer.
         viewer = TextInput(text=self.note, readonly=True, multiline=True,
                            keyboard_mode="managed", font_size="16sp",
-                           foreground_color=(.06, .15, .29, 1),
+                           foreground_color=style.fg,
                            background_normal="", background_active="",
-                           background_color=(.94, .97, 1, 1))
+                           background_color=style.panel)
         content.add_widget(viewer)
         popup = dialog("Observação completa", content, min(520, Window.height / dp(1) * .85))
         self.full_popup = popup
@@ -135,11 +185,15 @@ class NotePreview(BoxLayout):
 
 
 class ChoiceOption(SpinnerOption):
-    pass
+    def on_press(self):
+        style.click()
 
 
 class ChoiceSpinner(Spinner):
-    """Keep the selection on the button; show only alternatives in its menu."""
+    """Keep the selection on the button and show alternatives in its menu."""
+
+    def on_press(self):
+        style.click()
 
     def __init__(self, **kwargs):
         kwargs.setdefault("option_cls", ChoiceOption)
@@ -168,8 +222,8 @@ def column():
 
 def dialog(title, content, height=340):
     popup = ManagedPopup(title=title, content=content, size_hint=(.94, None), height=dp(height),
-                  background="", background_color=(.94, .97, 1, 1),
-                  title_color=(.06, .15, .29, 1), separator_color=(.1, .4, .7, 1))
+                  background="", background_color=style.panel,
+                  title_color=style.fg, separator_color=style.accent)
     popup.open()
     return popup
 

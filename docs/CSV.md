@@ -1,10 +1,13 @@
-# CSV e persistência — formato 2 (v0.2.0 e v0.3.0)
+# CSV e persistência na v0.4.0
 
-## Schema 2
+## Schema 3
 
-Uma tabela `measurements` guarda `id` (UUID textual canônico, chave primária), `measured_at` (ISO local), `kind`, `note` e campos específicos opcionais. `PRAGMA user_version = 2`; índice por timestamp. Uma tabela é suficiente para três tipos pequenos e facilita histórico geral e transações. Modelos e CHECKs SQLite exigem os campos do tipo e rejeitam campos de outros tipos.
+Ao abrir o schema 2, o aplicativo reserva a escrita com BEGIN IMMEDIATE, copia o banco pela API de backup do SQLite para schema2-UUID.sqlite3 na mesma pasta e verifica a integridade da cópia. Recria a tabela em transação, copia as colunas antigas por nome, valida os registros, restaura o índice e atualiza a versão. Uma falha reverte as mudanças. A cópia contém dados pessoais e precisa de espaço livre. Não há restauração automática ou downgrade. Preserve o CSV externo antes da atualização.
+
+Uma tabela `measurements` guarda `id` (UUID textual canônico, chave primária), `measured_at` (ISO local), `kind`, `note` e campos específicos opcionais. `PRAGMA user_version = 3`; índice por timestamp. Uma tabela é suficiente para quatro tipos pequenos e facilita histórico geral e transações. Modelos e CHECKs SQLite exigem os campos do tipo e rejeitam campos de outros tipos.
 
 - `pressao`: `systolic`, `diastolic`, `pulse` inteiros, em mmHg/mmHg/bpm.
+- saturacao exige spo2 inteiro de 0 a 100 (%) e pulse de 1 a 350 bpm.
 - `peso`: `weight` Decimal, armazenado como texto para preservar precisão.
 - `glicemia`: `glucose` inteiro em mg/dL e `context` obrigatório.
 
@@ -12,24 +15,27 @@ UUID é criado uma vez, preservado na edição/exportação/importação. Tipo n
 
 O aplicativo usa `vitalregistro-v2.sqlite3`. O arquivo antigo `vitalregistro.sqlite3` permanece intacto e provoca um aviso na inicialização. Não existe migração, conversão ou importação de dados v0.1.0. Um banco de schema incompatível ou inválido no caminho v2 produz erro sem apagar/recriar o arquivo. Desinstalar/limpar dados não é um procedimento de migração e pode remover ambos os históricos.
 
-## Contrato CSV formato 2
+## Contrato CSV 3
+
+A exportação acrescenta spo2 ao final. A importação aceita também o formato 2 das versões 0.2 e 0.3 com o cabeçalho abaixo sem a última coluna, versão 2 em cada linha e sem saturação. Não misture os formatos. Preferências não são exportadas.
 
 UTF-8 (BOM opcional na leitura), vírgula como separador, quoting padrão de `csv`, cabeçalho exato e ordenado:
 
 ```text
-formato,id,tipo,timestamp,sistolica,diastolica,pulso,peso,glicemia,contexto,observacao
+formato,id,tipo,timestamp,sistolica,diastolica,pulso,peso,glicemia,contexto,observacao,spo2
 ```
 
 Exemplos fictícios:
 
 ```csv
-formato,id,tipo,timestamp,sistolica,diastolica,pulso,peso,glicemia,contexto,observacao
-2,00000000-0000-4000-8000-000000000001,pressao,2026-10-05T08:12,151,86,74,,,,"Medição fictícia, pela manhã"
-2,00000000-0000-4000-8000-000000000002,peso,2026-10-03T07:45,,,,104.2,,,
-2,00000000-0000-4000-8000-000000000003,glicemia,2026-10-05T07:30,,,,,96,jejum,
+formato,id,tipo,timestamp,sistolica,diastolica,pulso,peso,glicemia,contexto,observacao,spo2
+3,00000000-0000-4000-8000-000000000001,pressao,2026-10-05T08:12,151,86,74,,,,"Medição fictícia, pela manhã",
+3,00000000-0000-4000-8000-000000000002,peso,2026-10-03T07:45,,,,104.2,,,,
+3,00000000-0000-4000-8000-000000000003,glicemia,2026-10-05T07:30,,,,,96,jejum,,
+3,00000000-0000-4000-8000-000000000004,saturacao,2026-10-05T08:12,,,74,,,,,97
 ```
 
-`formato` vale `2` em cada linha. `id` é UUID canônico minúsculo com hífens. `timestamp` segue exatamente `AAAA-MM-DDTHH:MM`, sem segundos ou fuso. É o horário local informado, não um instante convertido para UTC. Viagens/fusos não alteram os valores. Exportação usa ordem cronológica crescente.
+`formato` vale `3` em cada linha. `id` é UUID canônico minúsculo com hífens. `timestamp` segue exatamente `AAAA-MM-DDTHH:MM`, sem segundos ou fuso. É o horário local informado, não um instante convertido para UTC. Viagens/fusos não alteram os valores. Exportação usa ordem cronológica crescente.
 
 Campos irrelevantes ao tipo ficam vazios, não zero. Pressão/pulso/glicemia são inteiros positivos. Peso usa ponto decimal, até três casas, sem notação exponencial no CSV. Os limites técnicos de digitação são: sistólica 1–400, diastólica 1–300, pulso 1–350, peso >0 até 700 kg, glicemia 1–2000 mg/dL. Esses limites não classificam resultados nem têm significado de diagnóstico.
 
@@ -62,4 +68,4 @@ O round-trip preserva UUID, timestamp, tipo, valores, contexto e observação. I
 
 O código de importação usa cópia de arrays mutáveis documentada no [Pyjnius](https://pyjnius.readthedocs.io/en/latest/api.html#passing-variables-by-reference-or-by-value). O SAF real permanece pendente de teste Android.
 
-Seletores de data/hora usam [RecycleView do Kivy](https://kivy.org/doc/stable/api-kivy.uix.recycleview.html), com linhas de 48 dp, coluna de anos 1–9999 virtualizada e encaixe no valor central. Datas inválidas são ajustadas ao último dia válido do mês. Gráficos usam timestamp completo com precisão de minuto; tolerância de seleção de 24 dp e distância euclidiana, sem alterar os dados. Na v0.3.0, empates exatos entre UUIDs abrem uma lista para escolher a medição; todas as séries visíveis do registro são selecionadas juntas. O eixo direito de pulso não altera dados nem formatos. As cores identificam séries, nunca condições clínicas.
+Seletores de data/hora usam [RecycleView do Kivy](https://kivy.org/doc/stable/api-kivy.uix.recycleview.html), com linhas de 48 dp, coluna de anos 1–9999 virtualizada e encaixe no valor central. Datas inválidas são ajustadas ao último dia válido do mês. Gráficos usam timestamp completo com precisão de minuto; tolerância de seleção de 24 dp e distância euclidiana, sem alterar os dados. Na v0.4.0, o painel agrupa registros visíveis do mesmo minuto e mantém cada UUID separado.
